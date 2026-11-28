@@ -1,37 +1,119 @@
 export default {
   title: 'Trang chủ',
-  description: 'Tìm hiểu an toàn số qua những tình huống gần gũi và các bài thực hành.',
+  description: 'Mô phỏng tình huống lừa đảo trực tuyến sát thực tế giúp rèn phản xạ an toàn số.',
+  styles: ['home.css'],
   content: `
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> CHÀO MỪNG ĐẾN VỚI LAB AN TOÀN SỐ</p>
-        <h1 id="hero-title">Học cách an toàn hơn trên Internet.</h1>
-        <p class="hero-lead">Tìm hiểu những rủi ro thường gặp và tập xử lý các tình huống trên mạng, từng bước một.</p>
-        <a class="button button-primary" href="practice.html">Khám phá bài thực hành</a>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-        <div class="art-spark spark-one">✳</div><div class="art-spark spark-two">✦</div>
-        <div class="browser-card"><div class="browser-top"><span></span><span></span><span></span><div></div></div><div class="browser-body"><div class="art-label">GÓC AN TOÀN SỐ</div><div class="art-heading">Dừng lại một chút.<br>Kiểm tra kỹ hơn.</div><div class="art-line"></div><div class="art-line short"></div><div class="art-pill">BẮT ĐẦU TỪ ĐÂU?</div></div></div>
-        <div class="shield-card"><svg viewBox="0 0 80 90" fill="none"><path d="M40 5 71 17v24c0 20-12 34-31 43C21 75 9 61 9 41V17L40 5Z" fill="#b6e5dd" stroke="#164d4a" stroke-width="3"/><path d="m27 43 9 9 19-21" stroke="#164d4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <a class="calif-announcement" href="losemoneylosein4.html">
+      <span><strong>Tình huống nổi bật:</strong> Tiền mất tật mang — Nhận diện giả danh ngân hàng</span>
+      <span aria-hidden="true">→</span>
+    </a>
+
+    <section class="calif-hero" aria-labelledby="hero-title">
+      <div class="calif-hero-grid" aria-hidden="true"></div>
+      <div class="calif-hero-fade" aria-hidden="true"></div>
+      <div class="calif-container">
+        <p class="calif-kicker">LAB AN TOÀN SỐ</p>
+        <h1 id="hero-title">Nhận diện lừa đảo số. Trước khi mắc bẫy thật.</h1>
+        <p class="calif-hero-lead">Không gian thực hành tương tác giúp người học tập quan sát dấu hiệu bất thường, tự đưa ra quyết định và rèn phản xạ an toàn qua từng tình huống giả lập.</p>
+        <div class="calif-hero-actions">
+          <a class="calif-cta" href="practice.html">
+            <span class="calif-cta-circle" aria-hidden="true">
+              <svg class="calif-arrow-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+              </svg>
+            </span>
+            <span class="calif-cta-label">Bắt đầu thực hành</span>
+          </a>
+          <a class="calif-text-action" href="knowledge.html">Xem kiến thức nền tảng →</a>
+        </div>
       </div>
     </section>
-    <div class="dashboard-grid wrap">
-      <section class="learning-panel" aria-labelledby="how-title">
-        <div class="panel-heading"><div><p class="eyebrow">BẮT ĐẦU TỪ ĐÂU?</p><h2 id="how-title">Hành trình học tập</h2></div><span class="panel-label">DÀNH CHO NGƯỜI MỚI</span></div>
-        <div class="learning-banner"><p>LÀM QUEN VỚI AN TOÀN SỐ</p><h3>Mỗi tình huống là một cơ hội để học.</h3><span aria-hidden="true">✳</span></div>
-        <div class="learning-steps">
-          <article class="learning-step"><span class="step-number">01</span><div><h3>Chọn một bài thực hành</h3><p>Chọn chủ đề bạn muốn khám phá từ những tình huống quen thuộc trên mạng.</p></div></article>
-          <article class="learning-step"><span class="step-number">02</span><div><h3>Đọc và tìm cách giải quyết</h3><p>Quan sát các chi tiết, suy nghĩ và thử tìm cách xử lý tình huống.</p></div></article>
-          <article class="learning-step"><span class="step-number">03</span><div><h3>Chọn cách xử lý phù hợp</h3><p>Tương tác với tình huống và hoàn thành bài bằng cách xử lý an toàn.</p></div></article>
+
+    <section class="calif-mission" aria-labelledby="mission-title">
+      <div class="calif-container">
+        <div class="calif-mission-head">
+          <h2 id="mission-title">Mục tiêu của trang web</h2>
+          <p>Thay vì chỉ đọc cảnh báo thụ động, người dùng được trực tiếp đối mặt với các chiêu trò lừa đảo quen thuộc trong môi trường an toàn — sai để hiểu, đúng để nhớ.</p>
         </div>
-      </section>
-      <aside class="dashboard-side" aria-label="Thông tin cho người mới">
-        <section class="side-panel"><div class="side-icon" aria-hidden="true">✓</div><p class="eyebrow">HOÀN THÀNH BÀI TẬP</p><h2>Học qua cách xử lý</h2><p>Đọc kỹ tình huống, tương tác và chọn cách xử lý phù hợp để hoàn thành bài.</p></section>
-        <section class="side-panel"><div class="side-icon" aria-hidden="true">✳</div><p class="eyebrow">ĐANG PHÁT TRIỂN</p><h2>Đi từng bước nhé.</h2><p>Bắt đầu với bài “Công An Giả”. Các tình huống và thử thách khác sẽ được bổ sung sau.</p></section>
-      </aside>
-    </div>
-    <section class="explore-section wrap" aria-labelledby="explore-title"><div class="section-heading"><div><p class="eyebrow">KHÁM PHÁ LAB</p><h2 id="explore-title">Bạn muốn bắt đầu từ đâu?</h2></div><p>Chọn một khu vực để tìm hiểu thêm về an toàn số.</p></div>
-      <div class="explore-grid"><article class="explore-card explore-practice"><span class="explore-icon" aria-hidden="true">✳</span><div><p class="card-kicker">HỌC QUA TÌNH HUỐNG</p><h3>Thực hành</h3><p>Quan sát, suy nghĩ và thử giải quyết những tình huống có thể gặp mỗi ngày.</p><a class="text-link" href="practice.html">Xem bài thực hành</a></div></article><article class="explore-card explore-knowledge"><span class="explore-icon" aria-hidden="true">✺</span><div><p class="card-kicker">TÌM HIỂU KIẾN THỨC</p><h3>Kiến thức</h3><p>Trang bị những điều cơ bản để nhận biết rủi ro và bảo vệ bản thân trên mạng.</p><a class="text-link" href="knowledge.html">Xem chủ đề kiến thức</a></div></article></div>
-    </section>`
+
+        <div class="calif-pillars-block">
+          <p class="calif-kicker">CÁCH TIẾP CẬN</p>
+          <div class="calif-pillars-grid">
+            <div>
+              <h3>Tình huống sát thực tế</h3>
+              <p>Mô phỏng tin nhắn giả danh, thúc ép khẩn cấp và yêu cầu cung cấp giấy tờ cá nhân như ngoài đời thật.</p>
+            </div>
+            <div>
+              <h3>Phản hồi theo lựa chọn</h3>
+              <p>Mỗi quyết định dẫn tới một nhánh kết quả riêng, chỉ rõ điểm đáng ngờ bạn vừa bỏ qua hoặc xử lý đúng.</p>
+            </div>
+            <div>
+              <h3>Không lưu dữ liệu nhạy cảm</h3>
+              <p>Tiến độ chỉ lưu cục bộ trên trình duyệt đang dùng; ảnh hay thông tin thử nghiệm không gửi về máy chủ.</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="calif-mission-link">
+          Muốn trải nghiệm ngay? <a href="losemoneylosein4.html">Mở bài Tiền mất tật mang →</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="calif-light-band" aria-labelledby="explore-title">
+      <div class="calif-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path fill="#292524" d="M0 0h1440v40C960 80 480 0 0 40Z"/></svg>
+      </div>
+      <div class="calif-light-inner">
+        <div class="calif-container">
+          <div class="calif-light-head">
+            <h2 id="explore-title">Bắt đầu từ đâu trên Lab</h2>
+          </div>
+          <div class="calif-cards">
+            <a class="calif-card" href="practice.html">
+              <p class="calif-card-tag">Thực hành</p>
+              <h3>Thử sức với mô phỏng</h3>
+              <p>Vào góc thực hành để trải nghiệm tình huống “Tiền mất tật mang” và rèn thói quen kiểm chứng thông tin.</p>
+              <span class="calif-card-action">Vào Thực hành →</span>
+            </a>
+            <a class="calif-card" href="creator.html">
+              <p class="calif-card-tag">Sáng tạo</p>
+              <h3>Tự tạo màn chơi</h3>
+              <p>Thiết kế kịch bản hội thoại rẽ nhánh riêng cho lớp học hoặc nhóm bạn và chia sẻ qua file kịch bản.</p>
+              <span class="calif-card-action">Mở Tạo màn chơi →</span>
+            </a>
+            <a class="calif-card" href="knowledge.html">
+              <p class="calif-card-tag">Kiến thức</p>
+              <h3>Nguyên tắc an toàn cốt lõi</h3>
+              <p>Điểm nhanh những dấu hiệu nhận diện lừa đảo, cách đặt mật khẩu mạnh và bảo vệ dữ liệu cá nhân.</p>
+              <span class="calif-card-action">Xem Kiến thức →</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="calif-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path fill="#1c1917" d="M0 80h1440V40C960 0 480 80 0 40Z"/></svg>
+      </div>
+    </section>
+
+    <section class="calif-closing" aria-labelledby="closing-title">
+      <div class="calif-container">
+        <div class="calif-sine" aria-hidden="true">
+          <svg fill="none" viewBox="0 0 600 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M0 12C25 0 75 0 100 12s75 12 100 0 75-12 100 0 75 12 100 0 75-12 100 0 75 12 100 0"/>
+          </svg>
+        </div>
+        <h2 id="closing-title">Dừng lại một nhịp. Kiểm tra kỹ hơn.</h2>
+        <p>Thử một tình huống ngay hôm nay để chủ động phòng tránh rủi ro trên mạng.</p>
+        <a class="calif-cta" href="practice.html">
+          <span class="calif-cta-circle" aria-hidden="true">
+            <svg class="calif-arrow-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </span>
+          <span class="calif-cta-label">Vào góc thực hành</span>
+        </a>
+      </div>
+    </section>
+  `,
 };

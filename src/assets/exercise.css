@@ -1,6 +1,6 @@
 .exercise-page{padding-top:36px;padding-bottom:80px;min-height:calc(100vh - 230px)}
 .exercise-page [hidden]{display:none!important}
-.exercise-back{display:inline-flex;align-items:center;gap:8px;color:#41655c;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:25px}
+.exercise-back{display:inline-flex;align-items:center;gap:8px;color:#f59e0b;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:25px}
 .exercise-back:hover{text-decoration:underline}
 .exercise-back:first-letter{font-size:22px}
 .exercise-intro,.exercise-completed{background:#fff;border:1px solid #dfe7e9;border-radius:15px;box-shadow:0 4px 18px #233f4c0b}

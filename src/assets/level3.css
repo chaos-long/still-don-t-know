@@ -15,7 +15,7 @@
 .m3-page [hidden],.m3-dialog [hidden]{display:none!important}
 .m3-page button,.m3-page input,.m3-dialog button,.m3-dialog input{font:inherit}
 .m3-page button,.m3-dialog button{cursor:pointer}
-.m3-back{display:inline-flex;align-items:center;gap:8px;color:#41655c;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:24px}
+.m3-back{display:inline-flex;align-items:center;gap:8px;color:#f59e0b;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:24px}
 .m3-back:hover{text-decoration:underline}
 .m3-intro,.m3-result{max-width:900px;margin:0 auto;background:#fff;border:1px solid #dfe7e9;border-radius:15px;padding:48px;box-shadow:0 4px 18px #233f4c0b}
 .m3-eyebrow{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#347552}

@@ -13,7 +13,7 @@
 .m2-page [hidden],.m2-dialog [hidden]{display:none!important}
 .m2-page button,.m2-page input,.m2-dialog button,.m2-dialog input{font:inherit}
 .m2-page button,.m2-dialog button{cursor:pointer}
-.m2-back{display:inline-flex;align-items:center;gap:8px;color:#41655c;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:24px}
+.m2-back{display:inline-flex;align-items:center;gap:8px;color:#f59e0b;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:24px}
 .m2-back:hover{text-decoration:underline}
 .m2-intro,.m2-result{max-width:900px;margin:0 auto;background:#fff;border:1px solid #dfe7e9;border-radius:15px;padding:48px;box-shadow:0 4px 18px #233f4c0b}
 .m2-eyebrow{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#347552}

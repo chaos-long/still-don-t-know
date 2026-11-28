@@ -5,58 +5,9 @@ const exercises = [
   {
     icon: '✉',
     category: 'Chat/Call App',
-    title: 'Công An Giả',
-    description: 'Nhận diện và xử lý tình huống người lạ giả danh công an qua ứng dụng nhắn tin.',
-    href: 'exercise.html',
-  },
-  {
-    icon: '✉',
-    category: 'Chat/Call App',
-    title: 'Tao đây, Minh đây',
-    description: 'Cùng thu xếp phần âm thanh của lớp trước giờ tổng duyệt.',
-    duration: '5–8 phút',
-    href: 'level2.html',
-  },
-  {
-    icon: '✉',
-    category: 'Chat/Call App',
-    title: 'Góc khuất khung hình',
-    description: 'Xử lý tình huống bị đe dọa tống tiền bằng video deepfake cắt ghép khi cận kề deadline.',
-    duration: '5–8 phút',
-    href: 'level3.html',
-  },
-  {
-    icon: '◌',
-    category: 'Chat/Call App',
-    title: 'Trước giờ tổng duyệt',
-    description: 'Một truyện tin nhắn tương tác: theo dõi nhiều cuộc chat và kiểm tra thông tin trước khi quyết định.',
-    duration: '4–6 phút',
-    href: 'story.html',
-  },
-  {
-    icon: '✉',
-    category: 'Chat/Call App',
     title: loseMoney.title,
     description: loseMoney.description,
     href: 'losemoneylosein4.html',
-  },
-  {
-    icon: '✉',
-    category: 'Chat/Call App',
-    title: 'Nhận diện tin nhắn lừa đảo',
-    description: 'Tập nhận ra những dấu hiệu đáng ngờ trong một tin nhắn trước khi trả lời hay làm theo.',
-  },
-  {
-    icon: '⌕',
-    category: 'Fake website',
-    title: 'Kiểm tra đường link đáng ngờ',
-    description: 'Quan sát địa chỉ đường link và tìm hiểu những điều cần kiểm tra trước khi nhấp vào.',
-  },
-  {
-    icon: '⌘',
-    category: 'Others',
-    title: 'Bảo vệ mật khẩu và tài khoản',
-    description: 'Làm quen với những cách đơn giản để giữ mật khẩu và tài khoản của bạn an toàn hơn.',
   },
 ];
 
@@ -105,7 +56,6 @@ export default {
           </article>
         `).join('')}
       </div>
-      <p class="practice-footnote">Các thẻ ghi “Bài mẫu” chỉ mang tính minh họa và sẽ được phát triển sau.</p>
     </section>
   `,
 };

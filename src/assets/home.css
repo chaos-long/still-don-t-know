@@ -1,0 +1,391 @@
+/* Homepage-only sections built on global Calif tokens from style.css. */
+.calif-announcement {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 16px;
+  background: linear-gradient(90deg, var(--calif-accent), var(--calif-accent-dark));
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  transition: filter 0.2s ease;
+}
+
+.calif-announcement strong {
+  font-weight: 700;
+}
+
+.calif-announcement:hover {
+  filter: brightness(1.08);
+}
+
+/* Hero section */
+.calif-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(217, 119, 6, 0.2), transparent 44%),
+    radial-gradient(circle at 20% 15%, rgba(180, 83, 9, 0.16), transparent 40%),
+    linear-gradient(180deg, #211d1a 0%, var(--calif-primary) 100%);
+  padding: 120px 24px 96px;
+}
+
+.calif-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 90%);
+  pointer-events: none;
+}
+
+.calif-hero-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 160px;
+  background: linear-gradient(to top, var(--calif-primary), rgba(28, 25, 23, 0.72), transparent);
+  pointer-events: none;
+}
+
+.calif-container {
+  max-width: 1200px;
+  margin-inline: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.calif-kicker {
+  margin: 0 0 18px;
+  color: var(--calif-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.calif-hero h1 {
+  margin: 0 0 18px;
+  max-width: 820px;
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.calif-hero-lead {
+  margin: 0 0 36px;
+  max-width: 700px;
+  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  line-height: 1.6;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.calif-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.calif-cta {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--calif-accent);
+  background: linear-gradient(90deg, var(--calif-accent), var(--calif-accent-dark));
+  color: #ffffff;
+  text-decoration: none;
+  padding: 2px;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.calif-cta:hover {
+  filter: brightness(1.08);
+}
+
+.calif-cta-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.calif-cta-label {
+  padding: 0 30px;
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.calif-arrow-bounce {
+  width: 18px;
+  height: 18px;
+  animation: calif-arrow-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes calif-arrow-bounce {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+.calif-text-action {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.calif-text-action:hover {
+  color: var(--calif-accent);
+}
+
+/* Goal & methodology band (bg-secondary) */
+.calif-mission {
+  background: var(--calif-secondary);
+  padding: 80px 24px;
+}
+
+.calif-mission-head {
+  max-width: 760px;
+  margin-bottom: 52px;
+}
+
+.calif-mission-head h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.85rem, 3.6vw, 2.85rem);
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.calif-mission-head p {
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.calif-pillars-block {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 44px;
+}
+
+.calif-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+}
+
+.calif-pillars-grid h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.calif-pillars-grid p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.calif-mission-link {
+  margin: 48px 0 0;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.calif-mission-link a {
+  color: var(--calif-accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.calif-mission-link a:hover {
+  text-decoration: underline;
+}
+
+/* White contrast section with curved wave dividers */
+.calif-light-band {
+  background: var(--calif-white);
+  color: #1c1917;
+}
+
+.calif-wave {
+  line-height: 0;
+  overflow: hidden;
+}
+
+.calif-wave svg {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+
+.calif-light-inner {
+  padding: 52px 24px 64px;
+}
+
+.calif-light-head {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.calif-light-head h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #111827;
+}
+
+.calif-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.calif-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 10px 25px rgba(28, 25, 23, 0.08);
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.calif-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--calif-accent);
+}
+
+.calif-card-tag {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--calif-accent-dark);
+}
+
+.calif-card h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.calif-card p {
+  margin: 0 0 18px;
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #4b5563;
+}
+
+.calif-card-action {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.calif-card:hover .calif-card-action {
+  color: var(--calif-accent-dark);
+}
+
+/* Bottom closing CTA (bg-primary) */
+.calif-closing {
+  background: var(--calif-primary);
+  padding: 68px 24px 80px;
+  text-align: center;
+}
+
+.calif-sine {
+  width: 190px;
+  margin: 0 auto 44px;
+  color: rgba(217, 119, 6, 0.6);
+}
+
+.calif-sine svg {
+  display: block;
+  width: 100%;
+}
+
+.calif-closing h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.85rem, 3.6vw, 2.85rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.calif-closing p {
+  margin: 0 auto 32px;
+  max-width: 620px;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@media (max-width: 800px) {
+  .calif-hero {
+    padding: 88px 20px 72px;
+  }
+  .calif-mission {
+    padding: 60px 20px;
+  }
+  .calif-pillars-grid,
+  .calif-cards {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .calif-wave svg {
+    height: 52px;
+  }
+}
+
+@media (max-width: 600px) {
+  .calif-hero {
+    padding: 68px 16px 60px;
+  }
+  .calif-cta-label {
+    padding: 0 22px;
+    font-size: 16px;
+  }
+  .calif-light-inner {
+    padding: 40px 16px 48px;
+  }
+  .calif-closing {
+    padding: 52px 16px 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calif-arrow-bounce {
+    animation: none;
+  }
+}
