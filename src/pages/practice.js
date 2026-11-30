@@ -1,7 +1,15 @@
 import loseMoney from './losemoneylosein4.js';
+import deliveryCall from './delivery-call.js';
 
 // Nội dung được tách thành dữ liệu để bổ sung bài thực hành về sau.
 const exercises = [
+  {
+    icon: '☎',
+    category: 'Chat/Call App',
+    title: deliveryCall.title,
+    description: deliveryCall.description,
+    href: 'delivery-call.html',
+  },
   {
     icon: '✉',
     category: 'Chat/Call App',
