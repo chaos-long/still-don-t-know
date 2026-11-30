@@ -192,7 +192,7 @@ async function playBranch(option, heading, peer, sent, switching = '[data-sp="op
   const imageFile = path.join(scratch, 'attachment.png');
   await fs.writeFile(imageFile, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kvX8AAAAASUVORK5CYII=', 'base64'));
 
-  await navigate('creator.html');
+  await navigate('tao-man-choi.html');
   await until(() => js('return !document.querySelector("[data-action=new-draft]").disabled'), 'Màn của tôi');
   await click(action('new-draft'));
   await fill(field('draft', 'title'), 'Kiểm tra thông tin');

@@ -12,11 +12,11 @@ npm run dev
 
 Mở địa chỉ được in trong terminal (mặc định `http://127.0.0.1:4173`). Để tạo bản tĩnh riêng, chạy `npm run build`; kết quả nằm trong `dist/` và có thể đưa lên bất kỳ máy chủ tĩnh nào.
 
-## Tạo màn chơi
+## Kiểm tra kiến thức
 
-Mở trực tiếp `creator.html`, vào **Màn của tôi** rồi chọn **Tạo màn mới**. Dùng **Nhân vật** và **Cuộc trò chuyện** để chuẩn bị dàn nhân vật, sau đó soạn các cảnh, tin nhắn và đường đi trong mục **Sau cảnh này**. Bản nháp tự lưu trên trình duyệt và thiết bị đang dùng.
+Cuối màn **Cuộc gọi lúc 9 giờ 17**, chọn **Kiểm tra kiến thức của bạn**. Mỗi lượt mặc định lấy 10 tin nhắn từ ngân hàng gốc. Người chơi phân loại **Lừa đảo** hoặc **An toàn**.
 
-**Phát thử cảnh** xem nhịp phát tin của cảnh đang soạn. **Chơi thử từ đầu** dùng cùng trình phát với nút **Chơi** trong thư viện và giữ riêng tiến độ chơi thật. Để gửi màn cho người khác, chọn **Xuất màn** và gửi file `.lab.json` có kèm ảnh. Người nhận mở `creator.html`, chọn **Nhập màn**, chọn file rồi bấm **Chơi**.
+Giáo viên có thể chọn **Tạo bộ câu hỏi**, soạn tin nhắn và lời giải, lưu bộ trên trình duyệt hoặc xuất tệp JSON. Học sinh mở bài kiểm tra, chọn **Nhập bộ câu hỏi** rồi chọn tệp giáo viên gửi. Công cụ soạn màn chơi cũ vẫn mở trực tiếp qua `tao-man-choi.html` để truy cập bản nháp trước đây.
 
 ## Kiểm thử trình duyệt
 
