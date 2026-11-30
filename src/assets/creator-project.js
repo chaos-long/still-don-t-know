@@ -259,7 +259,7 @@
 
   function openStore() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open('lab-an-toan-so:creator', 1);
+      const request = indexedDB.open(window.labAccount.storageKey('creator'), 1);
       request.onupgradeneeded = () => request.result.createObjectStore('drafts', {keyPath: 'id'});
       request.onerror = () => reject(request.error);
       request.onblocked = () => reject(new Error('Cơ sở dữ liệu đang bị khóa.'));

@@ -4,10 +4,10 @@ const fs = require('node:fs/promises');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
+const {startLab, signInBrowser} = require('./auth-fixture.cjs');
 
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
-const worktree = path.join(__dirname, '..');
-let server, driver, scratch, prefix, base, session;
+let lab, driver, scratch, prefix, base, session;
 
 async function freePort() {
   const listener = net.createServer();
@@ -178,17 +178,16 @@ async function playBranch(option, heading, peer, sent, switching = '[data-sp="op
 
 (async () => {
   scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'lab-creator-browser-'));
-  const [serverPort, driverPort] = await Promise.all([freePort(), freePort()]);
-  base = 'http://127.0.0.1:' + serverPort + '/';
+  const [site, driverPort] = await Promise.all([startLab(), freePort()]);
+  lab = site;
+  base = lab.base + '/';
   prefix = 'http://127.0.0.1:' + driverPort;
-  server = spawn(process.execPath, ['scripts/serve.js'], {
-    cwd: worktree, env: {...process.env, HOST: '127.0.0.1', PORT: String(serverPort)}, stdio: 'ignore',
-  });
   driver = spawn(process.env.CHROMEDRIVER || 'chromedriver', ['--port=' + driverPort], {stdio: 'ignore'});
   let driverError;
   driver.on('error', error => { driverError = error; });
   await until(async () => !driverError && (await request('GET', '/status')).ready && (await fetch(base)).ok, 'ChromeDriver và máy chủ');
   await launch(path.join(scratch, 'author'));
+  await signInBrowser(lab, command, 'author');
   const imageFile = path.join(scratch, 'attachment.png');
   await fs.writeFile(imageFile, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kvX8AAAAASUVORK5CYII=', 'base64'));
 
@@ -338,11 +337,14 @@ async function playBranch(option, heading, peer, sent, switching = '[data-sp="op
     exported = (await fs.readdir(scratch)).find(filename => filename.endsWith('.lab.json'));
     return Boolean(exported);
   }, 'file xuất');
-  const transfer = path.join(scratch, exported);
+  // Keep the uploaded test path portable across ChromeDriver builds on Windows.
+  const transfer = path.join(scratch, 'shared-story.lab.json');
+  await fs.copyFile(path.join(scratch, exported), transfer);
   await command('DELETE', '');
   session = undefined;
   await launch(path.join(scratch, 'recipient'));
-  await navigate('creator.html');
+  await signInBrowser(lab, command, 'recipient');
+  await navigate('tao-man-choi.html');
   await until(() => js('return !document.querySelector("[data-action=import]").disabled'), 'thư viện người nhận');
   await upload('#creator-import', transfer);
   await until(() => show(action('play-draft')), 'màn đã nhập hiện trong thư viện');
@@ -396,6 +398,6 @@ async function playBranch(option, heading, peer, sent, switching = '[data-sp="op
 }).finally(async () => {
   if (session) await command('DELETE', '').catch(() => {});
   driver?.kill();
-  server?.kill();
+  await lab?.close();
   if (scratch) await fs.rm(scratch, {recursive: true, force: true, maxRetries: 3});
 });

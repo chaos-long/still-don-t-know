@@ -14,7 +14,7 @@
     ['Ứng dụng thư viện', 'Thư viện trường', 'Bạn tự mở ứng dụng thư viện và thấy đúng tên cuốn mình đang mượn.', 'Sách đến hạn vào thứ Sáu. Bạn có thể trả sách tại quầy thư viện.', 'safe', 'Thông báo khớp với lượt mượn thật và hướng dẫn trả sách qua kênh quen thuộc.'],
   ].map(([channel, sender, context, message, answer, explanation]) => ({channel, sender, context, message, answer, explanation}));
 
-  const key = 'lab-an-toan-so:quiz-sets:v1';
+  const key = window.labAccount.storageKey('quiz-sets:v1');
   const limits = {channel: 50, sender: 80, context: 300, message: 600, explanation: 450};
 
   function validate(value) {

@@ -5,12 +5,19 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.js",
-    "dev": "npm run build && node scripts/serve.js",
-    "test:browser": "npm run build && node tests/level2.browser.cjs && node tests/level3.browser.cjs && node tests/creator.browser.cjs",
-    "test:creator": "npm run build && node tests/creator.browser.cjs",
-    "test:level3": "npm run build && node tests/level3.browser.cjs"
+    "dev": "node scripts/serve.js",
+    "start": "node scripts/serve.js",
+    "admin:reset-password": "node scripts/reset-password.js",
+    "test": "node --test tests/auth.test.cjs",
+    "test:browser": "node tests/auth.browser.cjs && node tests/level2.browser.cjs && node tests/level3.browser.cjs && node tests/creator.browser.cjs",
+    "test:creator": "node tests/creator.browser.cjs",
+    "test:level3": "node tests/level3.browser.cjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22.x || 24.x"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.22.0"
   }
 }

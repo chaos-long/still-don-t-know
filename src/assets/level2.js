@@ -3,7 +3,7 @@
   if (!app) return;
   const scenario = window.level2Scenario || {};
   const d = scenario.dialogues || {};
-  const key = 'lab-an-toan-so:exercise:level2';
+  const key = window.labAccount.storageKey('exercise:level2');
   const intro = app.querySelector('#m2-intro');
   const game = app.querySelector('#m2-game');
   const inboxBar = app.querySelector('#m2-inbox-bar');
@@ -75,7 +75,7 @@
   }
 
   function markStory() {
-    try { localStorage.setItem('lab-an-toan-so:story:vy-warned', 'true'); }
+    try { localStorage.setItem(window.labAccount.storageKey('story:vy-warned'), 'true'); }
     catch { storageAvailable = false; storageWarning.hidden = false; gameStorageWarning.hidden = false; }
   }
 

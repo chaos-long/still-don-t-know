@@ -6,7 +6,7 @@ window.mountStoryPlayer = (root, story, options = {}) => {
   root.classList.add('sp-player');
   root.classList.toggle('sp-inline', inline);
 
-  const key = `lab-an-toan-so:story:${story.id}`;
+  const key = window.labAccount.storageKey(`story:${story.id}`);
   const themeNames = {background: '--sp-bg', incoming: '--sp-in', outgoing: '--sp-out', text: '--sp-text', action: '--sp-action', accent: '--sp-accent'};
   Object.entries(themeNames).forEach(([name, variable]) => {
     if (/^#[0-9a-fA-F]{3,8}$/.test(story.theme?.[name] || '')) root.style.setProperty(variable, story.theme[name]);

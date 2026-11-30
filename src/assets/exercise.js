@@ -2,7 +2,7 @@
   const app = document.querySelector('#exercise-app');
   if (!app) return;
 
-  const storageKey = 'lab-an-toan-so:exercise:cong-an-gia';
+  const storageKey = window.labAccount.storageKey('exercise:cong-an-gia');
   const warning = 'Công an sẽ không làm việc với công dân bằng các ứng dụng nhắn tin như Zalo, Messenger,... Thay vào đó sẽ liên hệ với các công dân cần thiết bằng văn bản gửi đến địa phương. Do vậy không được gửi thông tin cá nhân cho người lạ đột nhiên nhắn tin nhận là công an.';
   const $ = selector => app.querySelector(selector);
   const intro = $('#exercise-intro');

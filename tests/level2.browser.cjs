@@ -5,9 +5,8 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const {pathToFileURL} = require('node:url');
-const base = pathToFileURL(path.join(__dirname, '..', 'dist') + path.sep).href;
-let port, prefix, driver, driverError, profile, sid = '';
+const {startLab, signInBrowser} = require('./auth-fixture.cjs');
+let lab, port, prefix, driver, driverError, profile, sid = '';
 function availablePort() {
  return new Promise((resolve, reject) => {
   const server = net.createServer();
@@ -23,7 +22,7 @@ async function req(method,url,data){const response=await fetch(prefix+url,{metho
 const command=(method,url,data)=>req(method,`/session/${sid}${url}`,data);
 const js=(script,...args)=>command('POST','/execute/sync',{script,args});
 async function waitFor(fn){for(let i=0;i<50;i++){try{if(await fn())return}catch{}await delay(100)}throw Error('waitFor timeout');}
-async function nav(file){await command('POST','/url',{url:base+file});
+async function nav(file){await command('POST','/url',{url:lab.base+'/'+file});
   await waitFor(()=>js('return document.readyState === "complete"'));}
 async function element(selector){return (await command('POST','/element',{using:'css selector',value:selector}))['element-6066-11e4-a52e-4f735466cecf'];}
 async function click(selector){await js('document.querySelector(arguments[0]).scrollIntoView({behavior:"instant",block:"center"})',selector);
@@ -46,7 +45,7 @@ async function action(name) {
 }
 const selectTab=(target)=>click(`#m2-appnav [data-m2="nav"][data-target="${target}"]`);
 const mainText=()=>js('return document.querySelector("#m2-main").innerText');
-const getState=()=>js('return JSON.parse(localStorage.getItem("lab-an-toan-so:exercise:level2"))');
+const getState=()=>js('return JSON.parse(localStorage.getItem(window.labAccount.storageKey("exercise:level2")))');
 async function fresh(){await nav('index.html');
   await js('localStorage.clear()');
   await nav('level2.html');
@@ -56,6 +55,7 @@ async function fresh(){await nav('index.html');
   await click(notification);
 }
 (async()=>{
+ lab=await startLab();
  port=await availablePort();
  prefix=`http://127.0.0.1:${port}`;
  profile=fs.mkdtempSync(path.join(os.tmpdir(),'lab-browser-test-'));
@@ -68,6 +68,7 @@ async function fresh(){await nav('index.html');
  }
  if(!ready)throw new Error('ChromeDriver did not become ready; check CHROMEDRIVER and Chromium installation.');
  const session=await req('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{...(process.env.CHROME_BINARY ? {binary:process.env.CHROME_BINARY} : {}),args:['--headless=new','--disable-dev-shm-usage','--window-size=1280,900',`--user-data-dir=${profile}`,...(process.env.CHROME_NO_SANDBOX === '1' ? ['--no-sandbox'] : [])]}}}});sid=session.sessionId;
+ await signInBrowser(lab, command);
  await test('Trang chủ mở trực tiếp kịch bản 9 giờ 17',async()=>{
   await nav('index.html');
   await click('a.lab-start');
@@ -203,7 +204,7 @@ async function fresh(){await nav('index.html');
  });
  await test('Khôi phục khi dữ liệu lưu không hợp lệ',async()=>{
   await nav('index.html');
-  await js('localStorage.setItem("lab-an-toan-so:exercise:level2","{invalid")');
+  await js('localStorage.setItem(window.labAccount.storageKey("exercise:level2"),"{invalid")');
   await nav('level2.html');
   assert.ok(await visible('#m2-intro'));
   assert.equal(await visible('#m2-storage-warning'),false);
@@ -229,11 +230,11 @@ async function fresh(){await nav('index.html');
   assert.equal((await getState()).screen,'chat')
  });
  await test('Workspace hai bài đang làm',async()=>{
-  await js('localStorage.setItem("lab-an-toan-so:exercise:cong-an-gia","active")');
+  await js('localStorage.setItem(window.labAccount.storageKey("exercise:cong-an-gia"),"active")');
   await nav('workspace.html');
   assert.ok(await visible('#workspace-selection'));
   assert.deepEqual(await js('return [...document.querySelectorAll("#workspace-selection a")].map(a=>a.getAttribute("href")).filter(h=>h==="exercise.html"||h==="level2.html").sort()'),['exercise.html','level2.html']);
-  await js('localStorage.removeItem("lab-an-toan-so:exercise:cong-an-gia")')
+  await js('localStorage.removeItem(window.labAccount.storageKey("exercise:cong-an-gia"))')
  });
  await test('Màn 1 chặn vẫn hoàn thành',async()=>{
   await nav('index.html');
@@ -247,7 +248,7 @@ async function fresh(){await nav('index.html');
   await click('#dialog-close');
   await click('#block-person');
   assert.ok(await visible('#exercise-dialog'));
-  assert.equal(await js('return localStorage.getItem("lab-an-toan-so:exercise:cong-an-gia")'),'completed');
+  assert.equal(await js('return localStorage.getItem(window.labAccount.storageKey("exercise:cong-an-gia"))'),'completed');
  });
  await test('Điện thoại không tràn ngang',async()=>{
   await command('POST','/window/rect',{width:390,height:844});
@@ -331,7 +332,7 @@ async function fresh(){await nav('index.html');
   await nav('index.html');
   await js('localStorage.clear()');
   await nav('story.html');
-  const storyState=()=>js('return JSON.parse(localStorage.getItem("lab-an-toan-so:story:truoc-gio-tong-duyet"))');
+  const storyState=()=>js('return JSON.parse(localStorage.getItem(window.labAccount.storageKey("story:truoc-gio-tong-duyet")))');
   const count=()=>js('return document.querySelectorAll(".sp-history .sp-message").length');
   assert.equal(await count(),0);
   await waitFor(async()=>await count()===4);
@@ -372,4 +373,4 @@ async function fresh(){await nav('index.html');
   assert.equal(await count(),0);
  });
  console.log('TẤT CẢ KIỂM THỬ TRÌNH DUYỆT THÀNH CÔNG');
-})().catch(e=>{console.error('FAIL',e.stack);process.exitCode=1}).finally(async()=>{if(sid)try{await req('DELETE',`/session/${sid}`)}catch{}if(driver)driver.kill();if(profile)fs.rmSync(profile,{recursive:true,force:true})});
+})().catch(e=>{console.error('FAIL',e.stack);process.exitCode=1}).finally(async()=>{if(sid)try{await req('DELETE',`/session/${sid}`)}catch{}if(driver)driver.kill();await lab?.close();if(profile)fs.rmSync(profile,{recursive:true,force:true,maxRetries:3})});

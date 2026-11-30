@@ -5,10 +5,9 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const {pathToFileURL} = require('node:url');
+const {startLab, signInBrowser} = require('./auth-fixture.cjs');
 
-const base = pathToFileURL(path.join(__dirname, '..', 'dist') + path.sep).href;
-let port, prefix, driver, driverError, profile, sid = '';
+let lab, port, prefix, driver, driverError, profile, sid = '';
 
 function availablePort() {
   return new Promise((resolve, reject) => {
@@ -51,7 +50,7 @@ async function waitFor(fn, timeoutMs = 8000) {
 }
 
 async function nav(file) {
-  await command('POST', '/url', {url: base + file});
+  await command('POST', '/url', {url: lab.base + '/' + file});
   await waitFor(() => js('return document.readyState === "complete"'));
 }
 
@@ -80,7 +79,7 @@ async function action(name) {
 
 const selectNav = target => click(`#m3-appnav [data-m3="nav"][data-target="${target}"]`);
 const mainText = () => js('return document.querySelector("#m3-main")?.innerText || ""');
-const getState = () => js('return JSON.parse(localStorage.getItem("lab-an-toan-so:exercise:level3"))');
+const getState = () => js('return JSON.parse(localStorage.getItem(window.labAccount.storageKey("exercise:level3")))');
 
 async function fresh() {
   await nav('index.html');
@@ -93,6 +92,7 @@ async function fresh() {
 }
 
 (async () => {
+  lab = await startLab();
   port = await availablePort();
   prefix = `http://127.0.0.1:${port}`;
   profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-browser-level3-'));
@@ -130,6 +130,7 @@ async function fresh() {
     }
   });
   sid = session.sessionId;
+  await signInBrowser(lab, command);
 
   await test('Màn 3 vẫn có thể mở trực tiếp', async () => {
     await nav('level3.html');
@@ -324,5 +325,6 @@ async function fresh() {
     try { await req('DELETE', `/session/${sid}`); } catch {}
   }
   if (driver) driver.kill();
-  if (profile) fs.rmSync(profile, {recursive: true, force: true});
+  await lab?.close();
+  if (profile) fs.rmSync(profile, {recursive: true, force: true, maxRetries: 3});
 });

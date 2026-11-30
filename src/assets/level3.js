@@ -3,7 +3,7 @@
   if (!app) return;
   const scenario = window.level3Scenario || {};
   const d = scenario.dialogues || {};
-  const key = 'lab-an-toan-so:exercise:level3';
+  const key = window.labAccount.storageKey('exercise:level3');
   const intro = app.querySelector('#m3-intro');
   const game = app.querySelector('#m3-game');
   const inboxBar = app.querySelector('#m3-inbox-bar');

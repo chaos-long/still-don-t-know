@@ -4,10 +4,10 @@
   const selection = document.querySelector('#workspace-selection');
   const unavailable = document.querySelector('#workspace-unavailable');
   try {
-    const firstActive = localStorage.getItem('lab-an-toan-so:exercise:cong-an-gia') === 'active';
+    const firstActive = localStorage.getItem(window.labAccount.storageKey('exercise:cong-an-gia')) === 'active';
     let secondActive = false;
     try {
-      const saved = JSON.parse(localStorage.getItem('lab-an-toan-so:exercise:level2'));
+      const saved = JSON.parse(localStorage.getItem(window.labAccount.storageKey('exercise:level2')));
       secondActive = saved !== null && typeof saved === 'object' && saved.status === 'active';
     } catch {
       // Tiến độ màn 2 không hợp lệ không ảnh hưởng đến màn 1.
