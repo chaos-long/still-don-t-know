@@ -3,9 +3,13 @@
   const sound = document.querySelector('#bs-sound');
   if (!stage || !sound) return;
 
+  const callStory = window.labCall917;
+  const firstChapter = stage.dataset.start || 'call';
+  const holdDuration = Number(stage.dataset.holdDuration) || 1500;
   let answered, verified, shared;
-  let chapter = 'call';
+  let chapter = firstChapter;
   let holdTimer;
+  let holdSteps = [];
   let audio, bus, beat;
   let soundOn = false;
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
@@ -26,7 +30,7 @@
   function syncSound() {
     clearInterval(beat);
     if (!audio) return;
-    const audible = soundOn && !document.hidden && chapter !== 'result';
+    const audible = soundOn && !document.hidden && chapter !== 'result' && !callStory?.quiet.has(chapter);
     bus.gain.value = audible ? 1 : 0;
     if (!audible || audio.state !== 'running') return;
 
@@ -70,7 +74,7 @@
   }
 
   function reflections() {
-    const cards = [
+    const cards = callStory?.reflections || [
       ['Người gọi', 'Họ nhắc đúng tên sự kiện. Tên đó cũng xuất hiện trên áp phích công khai ở trường.'],
       ['Người giữ thẻ', 'Bạn muốn giúp nhóm kịp giờ. Chính cảm giác vội dễ khiến bạn bỏ qua việc kiểm tra quyền truy cập.'],
       ['Ban tổ chức', verified
@@ -90,6 +94,8 @@
       card.querySelector('#bs-card-copy').textContent = cards[index][1];
       previous.setAttribute('aria-disabled', String(index === 0));
       next.setAttribute('aria-disabled', String(index === cards.length - 1));
+      const continueDiary = stage.querySelector('#call-after-diary');
+      if (continueDiary && index === cards.length - 1) continueDiary.hidden = false;
     }
 
     previous.addEventListener('click', () => move(-1));
@@ -111,21 +117,33 @@
     move(0);
   }
 
+  function clearHold() {
+    clearTimeout(holdTimer);
+    holdTimer = undefined;
+    holdSteps.forEach(clearTimeout);
+    holdSteps = [];
+  }
+
   function bindHold() {
     const button = stage.querySelector('#bs-hold');
+    const balance = stage.querySelector('#call-balance');
     function cancel() {
-      clearTimeout(holdTimer);
-      holdTimer = undefined;
+      clearHold();
       button.classList.remove('is-holding');
+      if (balance) balance.textContent = callStory.balance[0];
     }
     function begin() {
       if (holdTimer !== undefined) return;
       button.classList.add('is-holding');
+      if (balance) {
+        holdSteps = callStory.balance.slice(1).map((amount, index) =>
+          setTimeout(() => { balance.textContent = amount; }, holdDuration * (index + 1) / 3.4));
+      }
       holdTimer = setTimeout(() => {
         cancel();
         shared = true;
         show('result');
-      }, 1500);
+      }, holdDuration);
     }
     button.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -145,20 +163,19 @@
   }
 
   function show(id, focus = true) {
-    clearTimeout(holdTimer);
-    holdTimer = undefined;
+    clearHold();
     chapter = id;
     stage.dataset.chapter = id;
     stage.replaceChildren(document.querySelector('#bs-' + id).content.cloneNode(true));
 
-    if (id === 'request') {
+    if (!callStory && id === 'request') {
       stage.querySelector('#bs-request-context').textContent = answered
         ? 'Người gọi tự giới thiệu là thành viên đội sân khấu. Họ nói cần xem thẻ hậu trường của nhóm trước giờ mở cửa.'
         : 'Bạn từ chối cuộc gọi. Một lời nhắn thoại để lại yêu cầu cho người gọi xem thẻ hậu trường trước giờ mở cửa.';
     }
     if (id === 'reflect') reflections();
     if (id === 'confirm') bindHold();
-    if (id === 'result') {
+    if (!callStory && id === 'result') {
       stage.dataset.outcome = shared ? 'shared' : 'kept';
       stage.querySelector('#bs-result-title').textContent = shared ? 'Thẻ đã bị chia sẻ' : 'Thẻ vẫn ở trong nhóm';
       stage.querySelector('#bs-result-copy').textContent = shared
@@ -183,5 +200,5 @@
     show(button.dataset.go);
   });
 
-  show('call', false);
+  show(firstChapter, false);
 })();

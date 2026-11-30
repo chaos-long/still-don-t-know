@@ -1,0 +1,94 @@
+.call-game {
+  --bs-ink: #fff6ed;
+  --bs-muted: #dfc9c9;
+  --bs-glow: #ffd49b;
+  --bs-line: #79565c;
+  background: radial-gradient(ellipse at 50% 20%, #482831, #24191f 54%, #101015);
+}
+
+.call-game .bs-stage {
+  width: min(100%, 580px);
+  background: #241a22;
+  border-top-color: #dbaca1;
+}
+
+.call-game :is(.bs-ring, .bs-reflection, button) { background: #3a2530; }
+.call-game .bs-actions button:first-child { background: var(--bs-glow); }
+
+.call-game .bs-stage:is([data-chapter="intro"], [data-chapter="brief"], [data-chapter="sent"], [data-chapter="result"]) {
+  text-align: center;
+}
+
+.call-game .bs-stage[data-chapter="result"] {
+  background: #17151b;
+  border-top-color: #8f7a83;
+}
+
+.call-game .bs-stage[data-chapter="intro"] h1 {
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+}
+
+.call-line {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid #8f6572;
+}
+
+.call-line strong {
+  color: var(--bs-glow);
+  font-size: .79rem;
+}
+
+.call-line p { margin: 3px 0; }
+
+.call-notice {
+  padding: 12px;
+  border: 1px solid var(--bs-line);
+  border-radius: 9px;
+  background: #412a36;
+}
+
+.call-paper {
+  margin: 16px 0;
+  padding: 15px;
+  border: 1px solid #d7ba9a;
+  border-radius: 9px;
+  color: #342327;
+  background: #f5e4cf;
+}
+
+.call-paper h2 { margin: 4px 0; font-size: 1.35rem; }
+.call-game .call-paper p { color: #4b353b; margin: 5px 0; }
+.call-paper span { font-size: .73rem; font-weight: 750; letter-spacing: .04em; }
+
+.call-data {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: 7px 12px;
+}
+
+.call-data dd { margin: 0; font-weight: 700; }
+
+.call-balance { display: grid; gap: 4px; }
+.call-balance strong, .call-amount {
+  font-size: clamp(1.55rem, 5.5vw, 2rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.call-recap { padding-left: 22px; color: var(--bs-muted); }
+.call-recap li { padding: 4px 0 8px 3px; }
+.call-recap strong { color: var(--bs-ink); }
+
+.call-game #bs-hold::before { background: #d5747b91; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .call-delay { animation-delay: .65s !important; }
+  .call-game [data-chapter="intro"] .bs-actions { animation-delay: .8s; }
+  .call-game [data-chapter="sent"] > * { animation-duration: .7s; }
+  .call-game [data-chapter="result"] > :nth-child(5) { animation-delay: .4s; }
+  .call-game [data-chapter="result"] > :nth-child(6) { animation-delay: .65s; }
+  .call-game #bs-hold.is-holding::before { transition-duration: 3s; }
+}
+
+.call-narration { margin-top: 12px; font-size: .85rem; }

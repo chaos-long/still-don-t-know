@@ -1,9 +1,17 @@
 import loseMoney from './losemoneylosein4.js';
 import deliveryCall from './delivery-call.js';
 import backstage from './backstage.js';
+import call917 from './call-917.js';
 
 // Nội dung được tách thành dữ liệu để bổ sung bài thực hành về sau.
 const exercises = [
+  {
+    icon: '☎',
+    category: 'Chat/Call App',
+    title: call917.title,
+    description: call917.description,
+    href: 'call-917.html',
+  },
   {
     icon: '▣',
     category: 'Chat/Call App',

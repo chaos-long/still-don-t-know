@@ -9,9 +9,9 @@ export default {
         <div class="lab-intro">
           <p class="lab-kicker"><span aria-hidden="true"></span> Lab An Toàn Số</p>
           <h1 id="hero-title">Số lạ đang gọi.<br><em>Bạn có nghe?</em></h1>
-          <p class="lab-lead">Đêm văn nghệ sắp mở cửa. Một người lạ gọi đến hỏi xem thẻ hậu trường. Bạn sẽ xử lý thế nào?</p>
+          <p class="lab-lead">Một cuộc gọi lúc 9:17 khiến bạn lo cho khoản tiết kiệm của gia đình. Bạn sẽ xử lý thế nào?</p>
           <div class="lab-actions">
-            <a class="lab-start" href="backstage.html" id="lab-start">Bắt đầu <span aria-hidden="true">→</span></a>
+            <a class="lab-start" href="call-917.html" id="lab-start">Bắt đầu <span aria-hidden="true">→</span></a>
             <a class="lab-browse" href="practice.html">Xem các tình huống</a>
           </div>
         </div>
@@ -20,11 +20,11 @@ export default {
           <div class="lab-folder"></div><div class="lab-log"><i></i><i></i><i></i></div>
           <div class="lab-paper">
             <span>HỒ SƠ TÌNH HUỐNG</span>
-            <strong>Thẻ<br>hậu trường</strong>
+            <strong>Cuộc gọi<br>lúc 9:17</strong>
             <i></i><i></i><i></i>
           </div>
           <div class="lab-phone">
-            <span class="lab-phone-time">18:42</span>
+            <span class="lab-phone-time">09:17</span>
             <div class="lab-notification">
               <span class="lab-notification-label"><b>•••</b> CUỘC GỌI</span>
               <strong>Số chưa lưu</strong>
@@ -40,14 +40,14 @@ export default {
       <form method="dialog">
         <button class="lab-close" aria-label="Quay về trang chủ">×</button>
       </form>
-      <p class="lab-kicker">Thẻ hậu trường</p>
+      <p class="lab-kicker">Cuộc gọi lúc 9 giờ 17</p>
       <h2 id="briefing-title" tabindex="-1">Điện thoại sắp reo</h2>
-      <p class="lab-briefing-copy">Bạn có thể bật âm thanh ngay trong trò chơi. Mỗi lựa chọn sẽ thay đổi cách tình huống kết thúc.</p>
+      <p class="lab-briefing-copy">Bạn có thể bật âm thanh ngay trong trò chơi. Bạn có thể dừng để kiểm chứng hoặc đi tiếp để xem tình huống diễn biến thế nào.</p>
       <div class="lab-alert">
         <span class="lab-alert-icon" aria-hidden="true">☎</span>
         <span><strong>Cuộc gọi đến</strong><br>Số chưa xác minh</span>
       </div>
-      <a class="lab-start" href="backstage.html">Vào tình huống <span aria-hidden="true">→</span></a>
+      <a class="lab-start" href="call-917.html">Vào tình huống <span aria-hidden="true">→</span></a>
     </dialog>
 
     <section class="lab-explore" aria-labelledby="explore-title">
