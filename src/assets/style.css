@@ -67,6 +67,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--calif-accent);outli
 @media(max-width:600px){.brand{font-size:16px;gap:8px}.brand-logo{height:26px}.menu-toggle{color:#ffffff;border-color:rgba(255,255,255,.3)}.menu-lines,.menu-lines:before,.menu-lines:after{background:#ffffff}.site-header nav{background:var(--calif-secondary);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 12px 24px rgba(0,0,0,.45)}.site-header nav a[aria-current=page]:after{background:var(--calif-accent)}.hero{margin-top:20px;padding:38px 24px;gap:28px}.hero h1{font-size:clamp(2.25rem,10vw,3.2rem)}.hero-art{height:300px}.how-section{padding:58px 0 35px}.explore-section{padding:25px 0 65px}.page-intro{padding-top:58px}}
 
 /* Workspace */
+@media (max-width: 360px) {
+  .header-inner { gap: 10px; }
+  .site-header .brand { font-size: .875rem; }
+  .site-header .brand-logo { height: 21px; }
+}
+
 .workspace-empty{max-width:660px;text-align:center;padding:95px 32px 110px}
 .workspace-icon{display:grid;place-items:center;margin:0 auto 24px;width:64px;height:64px;border-radius:18px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.3);color:#f59e0b;font-size:30px}
 .workspace-empty .eyebrow{margin-bottom:12px}

@@ -363,6 +363,9 @@
 
 .call-reply-pending > :is(.call-notice, .call-paper) { opacity: .6; }
 
+.call-final { margin-top: 12px; }
+.call-final > a { width: 100%; text-align: center; }
+
 @media (max-width: 480px) {
   .call-game { padding: 0; }
   .call-phone {

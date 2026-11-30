@@ -13,9 +13,10 @@ import loseMoney from '../src/pages/losemoneylosein4.js';
 import deliveryCall from '../src/pages/delivery-call.js';
 import backstage from '../src/pages/backstage.js';
 import call917 from '../src/pages/call-917.js';
+import quiz from '../src/pages/quiz.js';
 
 const navPages = [ ['index.html', home], ['knowledge.html', knowledge] ];
-const pages = [...navPages, ['exercise.html', exercise], ['level2.html', level2], ['level3.html', level3], ['story.html', story], ['workspace.html', workspace], ['creator.html', creator], ['losemoneylosein4.html', loseMoney], ['delivery-call.html', deliveryCall], ['backstage.html', backstage], ['call-917.html', call917]];
+const pages = [...navPages, ['exercise.html', exercise], ['level2.html', level2], ['level3.html', level3], ['story.html', story], ['workspace.html', workspace], ['creator.html', creator], ['losemoneylosein4.html', loseMoney], ['delivery-call.html', deliveryCall], ['backstage.html', backstage], ['call-917.html', call917], ['kiem-tra-kien-thuc.html', quiz]];
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 await mkdir('dist/assets', { recursive: true });
 await rm('dist/practice.html', { force: true });

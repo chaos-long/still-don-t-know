@@ -127,7 +127,10 @@ export default {
         <li>Nếu đã chuyển tiền hoặc lộ thông tin, liên hệ ngân hàng ngay để được hỗ trợ và trình báo công an.</li>
       </ol>
       <p>Bị lừa không có nghĩa là bạn kém thông minh. Kẻ lừa đảo tìm cách khiến bạn sợ hãi và không có thời gian suy nghĩ.</p>
-      ${actions(button('Chơi lại', 'intro'), '<a href="index.html">Kết thúc</a>')}
+      <div class="call-final">
+        <a class="button button-primary" href="kiem-tra-kien-thuc.html">Kiểm tra kiến thức của bạn</a>
+        ${actions(button('Chơi lại', 'intro'), '<a href="index.html">Kết thúc</a>')}
+      </div>
     `)}
   `,
 };

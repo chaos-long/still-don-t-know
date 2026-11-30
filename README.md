@@ -14,9 +14,9 @@ Mở địa chỉ được in trong terminal (mặc định `http://127.0.0.1:41
 
 ## Tạo màn chơi
 
-Từ **Trang chủ → Tạo màn chơi**, mở **Màn của tôi** rồi chọn **Tạo màn mới**. Dùng **Nhân vật** và **Cuộc trò chuyện** để chuẩn bị dàn nhân vật, sau đó soạn các cảnh, tin nhắn và đường đi trong mục **Sau cảnh này**. Bản nháp tự lưu trên trình duyệt và thiết bị đang dùng.
+Mở trực tiếp `creator.html`, vào **Màn của tôi** rồi chọn **Tạo màn mới**. Dùng **Nhân vật** và **Cuộc trò chuyện** để chuẩn bị dàn nhân vật, sau đó soạn các cảnh, tin nhắn và đường đi trong mục **Sau cảnh này**. Bản nháp tự lưu trên trình duyệt và thiết bị đang dùng.
 
-**Phát thử cảnh** xem nhịp phát tin của cảnh đang soạn. **Chơi thử từ đầu** dùng cùng trình phát với nút **Chơi** trong thư viện và giữ riêng tiến độ chơi thật. Để gửi màn cho người khác, chọn **Xuất màn** và gửi file `.lab.json` có kèm ảnh. Người nhận mở **Trang chủ → Tạo màn chơi → Nhập màn**, chọn file rồi bấm **Chơi**.
+**Phát thử cảnh** xem nhịp phát tin của cảnh đang soạn. **Chơi thử từ đầu** dùng cùng trình phát với nút **Chơi** trong thư viện và giữ riêng tiến độ chơi thật. Để gửi màn cho người khác, chọn **Xuất màn** và gửi file `.lab.json` có kèm ảnh. Người nhận mở `creator.html`, chọn **Nhập màn**, chọn file rồi bấm **Chơi**.
 
 ## Kiểm thử trình duyệt
 
