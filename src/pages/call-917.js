@@ -9,7 +9,7 @@ const scene = (id, label, heading, content) => `
     <h1 tabindex="-1">${heading}</h1>
     ${content}
   </template>`;
-const line = (speaker, words) => `<div class="call-line"><strong>${speaker}</strong><p>${words}</p></div>`;
+const line = (speaker, words) => `<div class="call-line"${speaker === 'Bạn' ? ' data-player-line' : ''}><strong>${speaker}</strong><p>${words}</p></div>`;
 
 export default {
   title,
@@ -18,13 +18,17 @@ export default {
   scripts: ['call-917.js', 'backstage.js'],
   content: `
     <section class="bs-game call-game" aria-label="${title}">
-      <header class="bs-top">
-        <span>${title}</span>
-        <button type="button" id="bs-sound" aria-pressed="false" hidden>Âm thanh</button>
-      </header>
-      <div class="bs-stage" id="bs-stage" data-start="intro" data-hold-duration="3000">
-        <h1>${title}</h1><p>${description}</p>
-        <noscript><p>Bật JavaScript để chơi tình huống này.</p></noscript>
+      <div class="call-phone">
+        <header class="bs-top">
+          <span class="call-phone-time" aria-hidden="true">09:17</span>
+          <span class="call-camera" aria-hidden="true"></span>
+          <button type="button" id="bs-sound" aria-pressed="false" hidden>Âm thanh</button>
+        </header>
+        <div class="bs-stage" id="bs-stage" data-start="intro" data-hold-duration="3000">
+          <h1>${title}</h1><p>${description}</p>
+          <noscript><p>Bật JavaScript để chơi tình huống này.</p></noscript>
+        </div>
+        <div class="call-home-indicator" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -38,7 +42,10 @@ export default {
     `)}
     ${scene('call', '09:17 · Cuộc gọi đến', 'Số không xác định', `
       <div class="bs-ring" aria-hidden="true">☎</div>
-      ${actions(button('Từ chối', 'intro'), button('Nghe máy', 'bank'))}
+      ${actions(
+        '<button type="button" disabled><span class="call-answer-icon" aria-hidden="true">☎</span>Từ chối</button>',
+        '<button type="button" data-go="bank"><span class="call-answer-icon" aria-hidden="true">☎</span>Nghe máy</button>',
+      )}
     `)}
     ${scene('bank', '01 / 08 · Cuộc gọi', 'Giao dịch bất thường', `
       ${line('Nhân viên ngân hàng', 'Xin chào, tôi gọi từ bộ phận hỗ trợ của Ngân hàng An Tâm. Chúng tôi vừa ghi nhận một yêu cầu giao dịch bất thường liên quan đến tài khoản của anh/chị.')}
@@ -66,7 +73,9 @@ export default {
     ${scene('form', '03 / 08 · Xác minh', 'Xác minh thông tin tài khoản', `
       <dl class="call-paper call-data"><dt>Họ tên</dt><dd>Nguyễn Minh An</dd><dt>Ngân hàng</dt><dd>Ngân hàng An Tâm</dd><dt>Tài khoản</dt><dd>•••• 2468</dd></dl>
       <p>Thông tin mẫu được tạo sẵn cho trò chơi.</p>
-      ${line('Người tự xưng là cán bộ', 'Chúng tôi cần xác nhận thông tin tài khoản. Sau khi xác minh, chúng tôi sẽ hướng dẫn anh/chị bảo vệ số tiền còn lại.')}
+      ${line('Người tự xưng là cán bộ', 'Chúng tôi cần xác nhận thông tin tài khoản để phân biệt anh/chị với người đang sử dụng thông tin của anh/chị.')}
+      ${line('Bạn', 'Tôi chỉ cần gửi biểu mẫu này thôi đúng không?')}
+      ${line('Người tự xưng là cán bộ', 'Đúng. Sau khi xác minh, chúng tôi sẽ hướng dẫn anh/chị bảo vệ số tiền còn lại.')}
       ${actions(button('Gửi thông tin mô phỏng', 'sent'))}
     `)}
     ${scene('sent', '03 / 08 · Xác minh', 'Đã gửi', `

@@ -93,8 +93,6 @@
 
 .call-game #bs-sound { margin-inline-start: auto; }
 .call-game [data-chapter="call"] .bs-actions { grid-template-columns: 1fr 1fr; }
-.call-game [data-chapter="call"] .bs-actions button:first-child { background: #412934; color: var(--bs-ink); }
-.call-game [data-chapter="call"] .bs-actions button:last-child { background: var(--bs-glow); color: #21171e; }
 .call-game [data-chapter="reflect"] .bs-reflection { cursor: grab; user-select: none; }
 .call-game [data-chapter="reflect"] .bs-reflection:active { cursor: grabbing; }
 .call-game .call-swipe-hint { margin-block: 8px 0; font-size: .78rem; }
@@ -250,4 +248,128 @@
   .call-cinematic.call-prop-ready > :is(.call-notice, .call-paper) { animation: call-paper-reveal .5s ease-out both; }
   .call-cinematic.call-awaiting > :is(.call-notice, .call-paper) { animation: none; transition: filter .35s ease, opacity .35s ease; }
   .call-cinematic.call-awaiting > .bs-actions { animation: bs-arrive .38s ease-out both; }
+}
+
+.call-game {
+  grid-template-rows: 1fr;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(ellipse at 50% 22%, #382837, #131019 76%);
+}
+
+.call-phone {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 24px;
+  width: min(100%, 438px);
+  height: min(840px, calc(100svh - 32px));
+  min-height: 440px;
+  min-width: 0;
+  overflow: hidden;
+  border: 8px solid #241d28;
+  border-radius: 40px;
+  background: radial-gradient(ellipse at 50% 8%, #492632, #201720 66%);
+  box-shadow: 0 0 0 1px #735762, 0 25px 72px #0b07129c;
+}
+
+.call-phone .bs-top {
+  position: relative;
+  width: 100%;
+  min-height: 55px;
+  padding: 6px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.call-phone .bs-top > span { display: block; }
+.call-phone-time { color: #f8e6ed; font-weight: 800; font-variant-numeric: tabular-nums; }
+.call-camera { width: 60px; height: 15px; border-radius: 999px; background: #160f18; }
+.call-phone .bs-top button { min-height: 34px; padding: 4px 8px; font-size: .72rem; }
+
+.call-home-indicator {
+  align-self: center;
+  justify-self: center;
+  width: 95px;
+  height: 4px;
+  border-radius: 999px;
+  background: #b893a3;
+}
+
+.call-phone .bs-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  place-self: stretch;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 18px 20px 14px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overscroll-behavior-y: contain;
+}
+
+.call-phone .bs-stage > * { flex-shrink: 0; }
+.call-phone #bs-stage.call-cinematic { padding-inline: 20px; }
+.call-phone .call-notice, .call-phone .call-paper { max-width: 100%; }
+
+.call-phone .bs-stage[data-chapter="call"] {
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 65%, #613449, transparent 73%);
+}
+
+.call-phone [data-chapter="call"] .bs-actions { margin: clamp(34px, 9vh, 82px) auto 0; gap: clamp(26px, 12vw, 64px); }
+.call-phone [data-chapter="call"] .bs-actions button {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  border: 0;
+  padding-inline: 4px;
+  background: transparent;
+  color: #fff2ef;
+}
+
+.call-answer-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 15vw, 65px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #237654;
+  color: white;
+  font: 1.5rem/1 sans-serif;
+}
+.call-phone [data-chapter="call"] button:disabled { cursor: default; filter: none; }
+.call-phone button:disabled .call-answer-icon { background: #833d53; transform: rotate(135deg); }
+
+.call-phone .call-reply {
+  display: block;
+  min-height: 54px;
+  width: min(100%, 310px);
+  margin: 10px auto 0;
+  padding: 11px 18px;
+  border: 1px solid #f5c7ad;
+  border-radius: 20px;
+  color: #241720;
+  background: #ffd49b;
+  line-height: 1.35;
+}
+
+.call-reply-pending > :is(.call-notice, .call-paper) { opacity: .6; }
+
+@media (max-width: 480px) {
+  .call-game { padding: 0; }
+  .call-phone {
+    height: 100svh;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
