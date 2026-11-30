@@ -11,14 +11,15 @@ import story from '../src/pages/story.js';
 import creator from '../src/pages/creator.js';
 import loseMoney from '../src/pages/losemoneylosein4.js';
 import deliveryCall from '../src/pages/delivery-call.js';
+import backstage from '../src/pages/backstage.js';
 
 const navPages = [ ['index.html', home], ['practice.html', practice], ['knowledge.html', knowledge] ];
-const pages = [...navPages, ['exercise.html', exercise], ['level2.html', level2], ['level3.html', level3], ['story.html', story], ['workspace.html', workspace], ['creator.html', creator], ['losemoneylosein4.html', loseMoney], ['delivery-call.html', deliveryCall]];
+const pages = [...navPages, ['exercise.html', exercise], ['level2.html', level2], ['level3.html', level3], ['story.html', story], ['workspace.html', workspace], ['creator.html', creator], ['losemoneylosein4.html', loseMoney], ['delivery-call.html', deliveryCall], ['backstage.html', backstage]];
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 await mkdir('dist/assets', { recursive: true });
 await Promise.all((await readdir('src/assets')).map(file => copyFile(`src/assets/${file}`, `dist/assets/${file}`)));
 for (const [file, page] of pages) {
-  const current = ['exercise.html', 'level2.html', 'level3.html', 'story.html', 'workspace.html', 'creator.html', 'losemoneylosein4.html', 'delivery-call.html'].includes(file) ? 'practice.html' : file;
+  const current = ['exercise.html', 'level2.html', 'level3.html', 'story.html', 'workspace.html', 'creator.html', 'losemoneylosein4.html', 'delivery-call.html', 'backstage.html'].includes(file) ? 'practice.html' : file;
   const links = navPages.map(([href, item]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}>${item.title}</a>`).join('');
   const pageStyles = (page.styles || []).map(asset => `<link rel="stylesheet" href="assets/${asset}">`).join('');
   const pageScripts = (page.scripts || []).map(asset => `<script src="assets/${asset}" defer></script>`).join('');

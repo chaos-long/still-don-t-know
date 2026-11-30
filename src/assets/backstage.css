@@ -1,0 +1,175 @@
+body:has(.bs-game) :is(.site-header, .site-footer) { display: none; }
+body:has(.bs-game) .skip-link { color: #11241f; }
+
+.bs-game {
+  --bs-ink: #edf8ec;
+  --bs-muted: #b9d1c7;
+  --bs-glow: #d6fa87;
+  --bs-line: #4e6b60;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 0 16px 28px;
+  color: var(--bs-ink);
+  background: radial-gradient(ellipse at 50% 16%, #254d43, #142a27 53%, #0d1919 92%);
+}
+
+.bs-top {
+  width: min(100%, 880px);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 12px;
+  color: var(--bs-muted);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.bs-top a { text-underline-offset: 4px; }
+
+.bs-game button {
+  min-height: 44px;
+  cursor: pointer;
+  border: 1px solid var(--bs-line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  color: inherit;
+  background: #203c36;
+  font: inherit;
+  font-weight: 700;
+}
+
+.bs-top button[aria-pressed="true"] {
+  border-color: var(--bs-glow);
+  color: var(--bs-glow);
+}
+
+.bs-stage {
+  width: min(100%, 520px);
+  place-self: center;
+  padding: clamp(20px, 4.5vw, 42px);
+  border: 1px solid var(--bs-line);
+  border-top: 3px solid #91b999;
+  border-radius: 5px 5px 18px 18px;
+  background: #142b27;
+  box-shadow: 0 24px 70px #091614a0;
+}
+
+.bs-stage[data-chapter="call"] { text-align: center; }
+.bs-stage[data-outcome="shared"] { border-top-color: #faaf9e; }
+
+.bs-act {
+  margin: 0 0 10px;
+  color: var(--bs-glow);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.bs-stage h1 {
+  margin: 0;
+  font-size: clamp(1.85rem, 5.5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -.055em;
+}
+
+.bs-stage h1:focus { outline: none; }
+.bs-stage p:not(.bs-act) { color: var(--bs-muted); }
+
+.bs-ring {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 17px auto;
+  border: 1px solid #87ab92;
+  border-radius: 50%;
+  background: #32594d;
+  color: #e8ffd9;
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.bs-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.bs-actions button:first-child {
+  background: var(--bs-glow);
+  color: #172720;
+  border-color: var(--bs-glow);
+}
+
+.bs-game button:hover { filter: brightness(1.12); }
+.bs-actions a { color: var(--bs-muted); font-size: .86rem; text-underline-offset: 3px; }
+
+.bs-pass, .bs-reflection {
+  margin-top: 16px;
+  padding: 15px 17px;
+  border: 1px solid var(--bs-line);
+  border-radius: 8px;
+  background: #203d36;
+}
+
+.bs-pass { display: grid; border-left: 5px solid var(--bs-glow); }
+.bs-pass strong { font-size: 1.35rem; }
+.bs-pass span, .bs-reflection span { color: var(--bs-muted); font-size: .82rem; }
+
+.bs-reflection { touch-action: pan-y; }
+.bs-reflection h2 { margin: 4px 0; font-size: 1.14rem; }
+.bs-reflection p { margin: 5px 0 0; }
+
+.bs-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--bs-muted);
+  font-size: .76rem;
+}
+
+.bs-pager button { min-width: 44px; }
+.bs-pager button[aria-disabled="true"] { opacity: .55; cursor: default; }
+
+#bs-hold { position: relative; overflow: hidden; touch-action: none; }
+#bs-hold span { position: relative; }
+#bs-hold::before {
+  position: absolute;
+  inset: 0;
+  background: #a3745866;
+  transform: scaleX(0);
+  transform-origin: left;
+  content: '';
+}
+
+#bs-hold.is-holding::before { transform: scaleX(1); }
+.bs-help, .bs-alt { font-size: .8rem; }
+.bs-alt button { margin-top: 8px; }
+.bs-alt summary { cursor: pointer; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bs-stage > * { animation: bs-arrive .3s ease-out both; }
+  .bs-stage > .bs-ring { animation: bs-ring 2.2s ease-out 3; }
+  #bs-hold.is-holding::before { transition: transform 1.5s linear; }
+}
+
+@keyframes bs-arrive {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0; }
+}
+
+@keyframes bs-ring {
+  0%, 100% { box-shadow: 0 0 0 0 #cbef8e62; }
+  45%, 95% { box-shadow: 0 0 0 15px #cbef8e00; }
+}
+
+@media (max-width: 420px) {
+  .bs-top > span { display: none; }
+}

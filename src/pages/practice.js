@@ -1,8 +1,16 @@
 import loseMoney from './losemoneylosein4.js';
 import deliveryCall from './delivery-call.js';
+import backstage from './backstage.js';
 
 // Nội dung được tách thành dữ liệu để bổ sung bài thực hành về sau.
 const exercises = [
+  {
+    icon: '▣',
+    category: 'Chat/Call App',
+    title: backstage.title,
+    description: backstage.description,
+    href: 'backstage.html',
+  },
   {
     icon: '☎',
     category: 'Chat/Call App',

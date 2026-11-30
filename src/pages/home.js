@@ -9,9 +9,9 @@ export default {
         <div class="lab-intro">
           <p class="lab-kicker"><span aria-hidden="true"></span> Lab An Toàn Số</p>
           <h1 id="hero-title">Số lạ đang gọi.<br><em>Bạn có nghe?</em></h1>
-          <p class="lab-lead">Bạn đang đợi một đơn hàng thì số lạ gọi đến. Hãy tự quyết định cách xử lý và xem chuyện gì xảy ra.</p>
+          <p class="lab-lead">Đêm văn nghệ sắp mở cửa. Một người lạ gọi đến hỏi xem thẻ hậu trường. Bạn sẽ xử lý thế nào?</p>
           <div class="lab-actions">
-            <a class="lab-start" href="delivery-call.html" id="lab-start">Bắt đầu <span aria-hidden="true">→</span></a>
+            <a class="lab-start" href="backstage.html" id="lab-start">Bắt đầu <span aria-hidden="true">→</span></a>
             <a class="lab-browse" href="practice.html">Xem các tình huống</a>
           </div>
         </div>
@@ -20,7 +20,7 @@ export default {
           <div class="lab-folder"></div><div class="lab-log"><i></i><i></i><i></i></div>
           <div class="lab-paper">
             <span>HỒ SƠ TÌNH HUỐNG</span>
-            <strong>Cuộc gọi<br>lúc 18:42</strong>
+            <strong>Thẻ<br>hậu trường</strong>
             <i></i><i></i><i></i>
           </div>
           <div class="lab-phone">
@@ -40,14 +40,14 @@ export default {
       <form method="dialog">
         <button class="lab-close" aria-label="Quay về trang chủ">×</button>
       </form>
-      <p class="lab-kicker">Cuộc gọi lúc 18:42</p>
+      <p class="lab-kicker">Thẻ hậu trường</p>
       <h2 id="briefing-title" tabindex="-1">Điện thoại sắp reo</h2>
       <p class="lab-briefing-copy">Bạn có thể bật âm thanh ngay trong trò chơi. Mỗi lựa chọn sẽ thay đổi cách tình huống kết thúc.</p>
       <div class="lab-alert">
         <span class="lab-alert-icon" aria-hidden="true">☎</span>
         <span><strong>Cuộc gọi đến</strong><br>Số chưa xác minh</span>
       </div>
-      <a class="lab-start" href="delivery-call.html">Vào tình huống <span aria-hidden="true">→</span></a>
+      <a class="lab-start" href="backstage.html">Vào tình huống <span aria-hidden="true">→</span></a>
     </dialog>
 
     <section class="lab-explore" aria-labelledby="explore-title">
