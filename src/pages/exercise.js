@@ -8,7 +8,7 @@ export default {
   styles: ['story-player.css', 'exercise.css'],
   content: `
     <div class="exercise-page wrap" id="exercise-app">
-      <a class="exercise-back" href="practice.html">‹ <span>Quay lại Thực hành</span></a>
+      <a class="exercise-back" href="index.html">‹ <span>Về trang chủ</span></a>
       <section id="exercise-intro" class="exercise-intro" aria-labelledby="exercise-title">
         <div class="exercise-intro-copy">
           <p class="eyebrow">BÀI THỰC HÀNH · CHAT/CALL APP</p>
@@ -21,13 +21,13 @@ export default {
         <div class="intro-illustration" aria-hidden="true"><div class="intro-phone"><div class="intro-phone-top"></div><div class="intro-line long"></div><div class="intro-line"></div><div class="intro-bubble">?</div><div class="intro-line short"></div></div><span class="intro-shield">✓</span></div>
       </section>
       <section id="exercise-completed" class="exercise-completed" aria-labelledby="completed-heading" hidden>
-        <span class="completed-icon" aria-hidden="true">✓</span><p class="eyebrow">BÀI THỰC HÀNH ĐÃ HOÀN THÀNH</p><h1 id="completed-heading">Bạn đã hoàn thành bài này.</h1><p>Bạn có thể thử lại tình huống hoặc tiếp tục khám phá các bài thực hành khác.</p><div class="exercise-actions"><button type="button" class="button button-primary retry-exercise">Làm lại bài</button><a class="button button-secondary" href="practice.html">Về trang Thực hành</a></div>
+        <span class="completed-icon" aria-hidden="true">✓</span><p class="eyebrow">BÀI THỰC HÀNH ĐÃ HOÀN THÀNH</p><h1 id="completed-heading">Bạn đã hoàn thành bài này.</h1><p>Bạn có thể thử lại tình huống hoặc tiếp tục khám phá các bài thực hành khác.</p><div class="exercise-actions"><button type="button" class="button button-primary retry-exercise">Làm lại bài</button><a class="button button-secondary" href="index.html">Về trang chủ</a></div>
       </section>
       <section id="chat-view" class="chat-view sp-shell" data-view="chat" aria-label="Ứng dụng tin nhắn mô phỏng" hidden>
         <aside class="sp-inbox">
           <div class="sp-inbox-heading">
             <div><h1>Tin nhắn</h1><p>Công An Giả</p></div>
-            <a href="practice.html" aria-label="Thoát, về Thực hành">Thoát</a>
+            <a href="index.html" aria-label="Thoát, về trang chủ">Thoát</a>
           </div>
           <div class="sp-rows">
             <button type="button" class="sp-row active" aria-current="true">
@@ -51,7 +51,7 @@ export default {
               <small>Nhân vật mô phỏng</small>
             </div>
             <button type="button" class="block-button" id="block-person">Chặn</button>
-            <a class="sp-exit" href="practice.html">Thoát</a>
+            <a class="sp-exit" href="index.html">Thoát</a>
           </header>
           <div class="sp-history chat-transcript" id="chat-transcript" role="log" tabindex="0" aria-label="Tin nhắn trong cuộc trò chuyện mô phỏng">
             <div class="sp-time-label">Tình huống bắt đầu · 09:15</div>
@@ -72,7 +72,7 @@ export default {
             <strong>Cuộc trò chuyện đã kết thúc.</strong> Bạn đã chặn nhân vật trong tình huống này.
             <div class="exercise-actions">
               <button type="button" class="button button-primary retry-exercise">Làm lại bài</button>
-              <a href="practice.html" class="button button-secondary">Về trang Thực hành</a>
+              <a href="index.html" class="button button-secondary">Về trang chủ</a>
             </div>
           </div>
           <div class="sp-action-tray">

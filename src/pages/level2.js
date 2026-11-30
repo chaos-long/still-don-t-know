@@ -5,7 +5,7 @@ export default {
   styles: ['story-player.css', 'level2.css'],
   content: `
     <div class="m2-page wrap" id="level2-app">
-      <a class="m2-back" href="practice.html">‹ Quay lại Thực hành</a>
+      <a class="m2-back" href="index.html">‹ Về trang chủ</a>
       <section class="m2-intro" id="m2-intro" aria-labelledby="m2-title">
         <p class="m2-eyebrow">MÀN 2 · CHAT/CALL APP · 5–8 PHÚT</p>
         <h1 id="m2-title">Tao đây, Minh đây</h1>
@@ -16,7 +16,7 @@ export default {
       </section>
       <section class="m2-game sp-shell" id="m2-game" aria-label="Điện thoại mô phỏng" hidden>
         <div class="m2-inbox-bar" id="m2-inbox-bar" hidden>
-          <a href="practice.html">‹ Thực hành</a>
+          <a href="index.html">‹ Trang chủ</a>
           <h1>Tao đây, Minh đây</h1>
           <span>Lab An Toàn Số</span>
         </div>
@@ -28,7 +28,7 @@ export default {
                 <h1>Tin nhắn</h1>
                 <p>Tao đây, Minh đây</p>
               </div>
-              <a href="practice.html" aria-label="Thoát, về Thực hành">Thoát</a>
+              <a href="index.html" aria-label="Thoát, về trang chủ">Thoát</a>
             </div>
             <div style="padding:0 12px 10px">
               <label class="visually-hidden" for="m2-inbox-search">Tìm trong hộp thư</label>

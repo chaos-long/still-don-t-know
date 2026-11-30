@@ -58,7 +58,7 @@ export default {
   content: `
     <section class="dc-game" aria-labelledby="dc-title">
       <header class="dc-bar">
-        <a href="practice.html">← Thực hành</a>
+        <a href="index.html">← Trang chủ</a>
         <button type="button" class="dc-sound" id="dc-sound" aria-pressed="false" hidden>Âm thanh</button>
       </header>
       <div class="dc-stage" id="dc-stage">

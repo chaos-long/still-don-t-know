@@ -6,7 +6,7 @@ export default {
   content: `
     <div id="creator-app">
       <section id="creator-library" class="cr-library" aria-labelledby="creator-library-title">
-        <a href="practice.html" class="cr-return">← Thực hành</a>
+        <a href="index.html" class="cr-return">← Trang chủ</a>
         <div class="cr-library-heading">
           <div><h1 id="creator-library-title">Màn của tôi</h1><p>Soạn tình huống qua chat để học sinh có thể chơi và tự chọn cách xử lý.</p></div>
           <div class="cr-tools"><button type="button" data-action="new-draft" class="cr-primary" disabled>Tạo màn mới</button>

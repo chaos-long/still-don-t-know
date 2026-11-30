@@ -253,7 +253,7 @@
     if (inboxBar) inboxBar.hidden = !inboxActive;
     shell.dataset.screen = screen;
     const avatar = conversationAvatars[screen];
-    topbar.innerHTML = `<div class="m2-contact">${avatar ? `<span class="sp-avatar m2-avatar" aria-hidden="true">${avatar[0]}</span>` : ''}<div><strong>${names[screen] || 'Điện thoại'}</strong>${avatar ? `<small>${avatar[1]}</small>` : ''}</div></div><a class="sp-exit" href="practice.html" style="color:#4b6662;font-size:13px;text-decoration:none;font-weight:700">Thoát</a>`;
+    topbar.innerHTML = `<div class="m2-contact">${avatar ? `<span class="sp-avatar m2-avatar" aria-hidden="true">${avatar[0]}</span>` : ''}<div><strong>${names[screen] || 'Điện thoại'}</strong>${avatar ? `<small>${avatar[1]}</small>` : ''}</div></div><a class="sp-exit" href="index.html" style="color:#4b6662;font-size:13px;text-decoration:none;font-weight:700">Thoát</a>`;
     nav.hidden = !inboxActive;
     app.querySelectorAll('.m2-nav-button').forEach(el => {
       if (el.dataset.target === mainNavFor(screen)) el.setAttribute('aria-current','page');
@@ -445,7 +445,7 @@
 
     const stage = (state.result === 'vy' || state.receiver === 'self') ? `<svg class="m2-scene" viewBox="0 0 520 200" role="img" aria-label="Cả lớp tổng duyệt trên sân khấu, chiếc loa đỏ ở bên cạnh" xmlns="http://www.w3.org/2000/svg"><rect width="520" height="200" rx="14" fill="#e9f4ef"/><path d="M0 145H520V200H0z" fill="#c3ded1"/><path d="M35 50h450v100H35z" fill="#f9fcf9" stroke="#bad5c8" stroke-width="3"/><path d="M50 150h420v13H50z" fill="#8dbba6"/><rect x="405" y="98" width="42" height="64" rx="6" fill="#bf504c"/><circle cx="426" cy="118" r="9" fill="#733e40"/><circle cx="426" cy="143" r="12" fill="#733e40"/><circle cx="190" cy="86" r="12" fill="#ddb59a"/><path d="M173 130c0-19 7-27 17-27s17 8 17 27" fill="#337b68"/><circle cx="250" cy="79" r="12" fill="#ddb59a"/><path d="M233 130c0-19 7-34 17-34s17 15 17 34" fill="#416c96"/><circle cx="310" cy="86" r="12" fill="#ddb59a"/><path d="M293 130c0-19 7-27 17-27s17 8 17 27" fill="#ba8061"/><path d="M100 70l18-10v17c0 6-11 8-11 2 0-3 4-4 8-4V63l-15 9z" fill="#70ad91"/></svg>` : '';
 
-    return `<section class="m2-result">${heading('KẾT QUẢ TÌNH HUỐNG',title)}${stage}<div class="m2-money"><span>Số dư quỹ lớp</span><strong>${balance}</strong></div><p><strong>Cả lớp tổng duyệt đúng giờ lúc 16:00.</strong></p><p>${explanation}</p>${consequences.map(text => `<p class="m2-notice">${text}</p>`).join('')}<div class="m2-actions">${button('retry','Thử một lựa chọn khác','m2-primary')}<a class="m2-secondary" href="practice.html">Về trang Thực hành</a></div></section>`;
+    return `<section class="m2-result">${heading('KẾT QUẢ TÌNH HUỐNG',title)}${stage}<div class="m2-money"><span>Số dư quỹ lớp</span><strong>${balance}</strong></div><p><strong>Cả lớp tổng duyệt đúng giờ lúc 16:00.</strong></p><p>${explanation}</p>${consequences.map(text => `<p class="m2-notice">${text}</p>`).join('')}<div class="m2-actions">${button('retry','Thử một lựa chọn khác','m2-primary')}<a class="m2-secondary" href="index.html">Về trang chủ</a></div></section>`;
   }
 
   function finish(reason) {

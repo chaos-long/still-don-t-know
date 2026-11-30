@@ -8,6 +8,7 @@
   const holdDuration = Number(stage.dataset.holdDuration) || 1500;
   let answered, verified, shared;
   let chapter = firstChapter;
+  let sceneTimer;
   let holdTimer;
   let holdSteps = [];
   let audio, bus, beat;
@@ -33,6 +34,13 @@
     const audible = soundOn && !document.hidden && chapter !== 'result' && !callStory?.quiet.has(chapter);
     bus.gain.value = audible ? 1 : 0;
     if (!audible || audio.state !== 'running') return;
+
+    if (chapter === 'transfer') {
+      note(425, .18, .34, .045);
+      note(425, .73, .34, .045);
+      note(590, 2.58, .16, .035);
+      return;
+    }
 
     const ring = chapter === 'call';
     const cue = () => {
@@ -90,18 +98,24 @@
     function move(delta) {
       index = Math.max(0, Math.min(cards.length - 1, index + delta));
       card.querySelector('#bs-card-count').textContent = (index + 1) + ' / ' + cards.length;
-      card.querySelector('#bs-card-title').textContent = cards[index][0];
+      const title = card.querySelector('#bs-card-title');
+      if (title) title.textContent = cards[index][0];
       card.querySelector('#bs-card-copy').textContent = cards[index][1];
-      previous.setAttribute('aria-disabled', String(index === 0));
-      next.setAttribute('aria-disabled', String(index === cards.length - 1));
+      previous?.setAttribute('aria-disabled', String(index === 0));
+      next?.setAttribute('aria-disabled', String(index === cards.length - 1));
       const continueDiary = stage.querySelector('#call-after-diary');
       if (continueDiary && index === cards.length - 1) continueDiary.hidden = false;
     }
 
-    previous.addEventListener('click', () => move(-1));
-    next.addEventListener('click', () => move(1));
+    previous?.addEventListener('click', () => move(-1));
+    next?.addEventListener('click', () => move(1));
+    card.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
+    });
     card.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'mouse' && event.isPrimary) {
+      if (event.button === 0 && event.isPrimary && (callStory || event.pointerType !== 'mouse')) {
         swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
         card.setPointerCapture(event.pointerId);
       }
@@ -163,6 +177,7 @@
   }
 
   function show(id, focus = true) {
+    clearTimeout(sceneTimer);
     clearHold();
     chapter = id;
     stage.dataset.chapter = id;
@@ -187,6 +202,11 @@
       delete stage.dataset.outcome;
     }
     if (focus) stage.querySelector('h1').focus();
+    const advance = callStory?.advance[id];
+    if (advance) {
+      const [next, delay] = advance;
+      sceneTimer = setTimeout(() => show(next), delay);
+    }
     syncSound();
   }
 

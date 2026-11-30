@@ -5,7 +5,7 @@ export default {
   styles: ['story-player.css', 'level3.css'],
   content: `
     <div class="m3-page wrap" id="level3-app">
-      <a class="m3-back" href="practice.html">‹ Quay lại Thực hành</a>
+      <a class="m3-back" href="index.html">‹ Về trang chủ</a>
       <section class="m3-intro" id="m3-intro" aria-labelledby="m3-title">
         <p class="m3-eyebrow">MÀN 3 · CHAT/CALL APP · 5–8 PHÚT</p>
         <h1 id="m3-title">Góc khuất khung hình</h1>
@@ -16,7 +16,7 @@ export default {
       </section>
       <section class="m3-game sp-shell" id="m3-game" aria-label="Điện thoại mô phỏng" hidden>
         <div class="m3-inbox-bar" id="m3-inbox-bar" hidden>
-          <a href="practice.html">‹ Thực hành</a>
+          <a href="index.html">‹ Trang chủ</a>
           <h1>Góc khuất khung hình</h1>
           <span>Lab An Toàn Số</span>
         </div>
@@ -28,7 +28,7 @@ export default {
                 <h1>Tin nhắn</h1>
                 <p>Góc khuất khung hình</p>
               </div>
-              <a href="practice.html" aria-label="Thoát, về Thực hành">Thoát</a>
+              <a href="index.html" aria-label="Thoát, về trang chủ">Thoát</a>
             </div>
             <button type="button" class="m3-nav-button sp-row" data-m3="nav" data-target="chat-scammer"><span class="m3-avatar sp-avatar" style="background:#e85959;color:#fff" aria-hidden="true">!</span><span class="m3-nav-copy sp-row-copy"><strong>user_849201</strong><small>Tin nhắn lạ · Đe dọa</small></span></button>
             <button type="button" class="m3-nav-button sp-row" data-m3="nav" data-target="chat-khanh"><span class="m3-avatar sp-avatar" style="background:#57937d;color:#fff" aria-hidden="true">K</span><span class="m3-nav-copy sp-row-copy"><strong>Khánh</strong><small>Bạn thân · Ghép slide</small></span></button>

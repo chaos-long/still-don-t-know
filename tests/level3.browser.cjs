@@ -65,12 +65,6 @@ async function click(selector) {
   return command('POST', `/element/${await element(selector)}/click`, {});
 }
 
-async function textInput(selector, value) {
-  const id = await element(selector);
-  await command('POST', `/element/${id}/clear`, {});
-  return command('POST', `/element/${id}/value`, {text: value});
-}
-
 const visible = selector => js('const e=document.querySelector(arguments[0]);return !!e && !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);', selector);
 
 const test = async (name, fn) => {
@@ -89,7 +83,7 @@ const mainText = () => js('return document.querySelector("#m3-main")?.innerText 
 const getState = () => js('return JSON.parse(localStorage.getItem("lab-an-toan-so:exercise:level3"))');
 
 async function fresh() {
-  await nav('practice.html');
+  await nav('index.html');
   await js('localStorage.clear()');
   await nav('level3.html');
   await action('start');
@@ -137,15 +131,10 @@ async function fresh() {
   });
   sid = session.sessionId;
 
-  await test('Thẻ Màn 3 hiển thị trên trang Thực hành', async () => {
-    await nav('practice.html');
+  await test('Màn 3 vẫn có thể mở trực tiếp', async () => {
+    await nav('level3.html');
     await js('localStorage.clear()');
     assert.match(await js('return document.body.innerText'), /Góc khuất khung hình/);
-    await textInput('#exercise-search', 'khung hinh');
-    assert.equal(
-      await js('return [...document.querySelectorAll(".practice-card")].filter(e=>!e.hidden).map(e=>e.querySelector(".card-title").textContent).join()'),
-      'Góc khuất khung hình'
-    );
   });
 
   await test('Màn khởi đầu và nhận tin đe dọa kèm video deepfake an toàn', async () => {

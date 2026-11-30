@@ -10,6 +10,6 @@
     window.mountStoryPlayer(root, story);
   } catch (error) {
     console.error('Không mở được kịch bản đã xuất bản.', error);
-    root.innerHTML = '<p>Không mở được bài thực hành.</p><a href="practice.html">Về Thực hành</a>';
+    root.innerHTML = '<p>Không mở được bài thực hành.</p><a href="index.html">Về trang chủ</a>';
   }
 })();

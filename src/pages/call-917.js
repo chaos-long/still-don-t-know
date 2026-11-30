@@ -19,7 +19,6 @@ export default {
   content: `
     <section class="bs-game call-game" aria-label="${title}">
       <header class="bs-top">
-        <a href="practice.html">← Thực hành</a>
         <span>${title}</span>
         <button type="button" id="bs-sound" aria-pressed="false" hidden>Âm thanh</button>
       </header>
@@ -36,11 +35,10 @@ export default {
     ${scene('brief', 'Lời dẫn', 'Mọi thứ bắt đầu bằng một cuộc gọi', `
       <p>Trong câu chuyện này, bạn sẽ trải nghiệm cách một kẻ lừa đảo lợi dụng sự tin tưởng, nỗi lo và áp lực thời gian.</p>
       <p>Bật âm thanh nếu có thể. Toàn bộ ngân hàng, tài khoản và giao dịch đều là hư cấu.</p>
-      ${actions(button('Tiếp tục', 'call'))}
     `)}
     ${scene('call', '09:17 · Cuộc gọi đến', 'Số không xác định', `
       <div class="bs-ring" aria-hidden="true">☎</div>
-      ${actions(button('Nghe máy', 'bank'), button('Từ chối', 'stopped'))}
+      ${actions(button('Từ chối', 'intro'), button('Nghe máy', 'bank'))}
     `)}
     ${scene('bank', '01 / 08 · Cuộc gọi', 'Giao dịch bất thường', `
       ${line('Nhân viên ngân hàng', 'Xin chào, tôi gọi từ bộ phận hỗ trợ của Ngân hàng An Tâm. Chúng tôi vừa ghi nhận một yêu cầu giao dịch bất thường liên quan đến tài khoản của anh/chị.')}
@@ -49,36 +47,36 @@ export default {
       <p class="call-notice"><strong>Yêu cầu giao dịch đang chờ xác minh</strong><br>Trạng thái: Chưa hoàn tất</p>
       ${line('Bạn', 'Tiền trong tài khoản của tôi có sao không?')}
       ${line('Nhân viên ngân hàng', 'Hiện chúng tôi chưa thể kết luận. Thông tin trên hệ thống cho thấy tài khoản của anh/chị có liên quan đến một hồ sơ đang được điều tra. Tôi sẽ chuyển cuộc gọi đến người phụ trách.')}
-      ${actions(button('Tiếp tục cuộc gọi', 'authority'), button('Ngắt máy để kiểm tra', 'stopped'))}
+      ${actions(button('Tiếp tục cuộc gọi', 'transfer'))}
+    `)}
+    ${scene('transfer', '09:17 · Cuộc gọi đang diễn ra', 'Đang chuyển máy…', `
+      <div class="call-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="call-route" aria-hidden="true"><span>Ngân hàng An Tâm</span><i></i><span>Đường dây mới</span></div>
     `)}
     ${scene('authority', '02 / 08 · Chuyển cuộc gọi', 'Người tự xưng là cán bộ điều tra', `
+      <div class="call-connected"><span aria-hidden="true"></span> Đã kết nối đường dây mới</div>
       ${line('Người tự xưng là cán bộ', 'Tài khoản của anh/chị có thể liên quan đến một vụ việc đang được xác minh.')}
       ${line('Bạn', 'Tôi không biết gì về chuyện này. Có phải nhầm lẫn không?')}
       ${line('Người tự xưng là cán bộ', 'Chúng tôi chưa nói anh/chị có lỗi. Nhưng nếu thông tin cá nhân bị người khác sử dụng, anh/chị cần phối hợp để làm rõ.')}
       <div class="call-paper"><span>TÀI LIỆU MÔ PHỎNG</span><h2>Thông báo xác minh</h2><p>Tình trạng: Đang xử lý<br>Người liên quan: Người chơi</p></div>
       ${line('Bạn', 'Tôi có thể hỏi người nhà trước không?')}
       ${line('Người tự xưng là cán bộ', 'Nếu thông tin bị chia sẻ khi chưa xác minh xong, quá trình xử lý có thể bị chậm lại. Anh/chị nên hoàn tất bước này trước.')}
-      ${actions(button('Xem yêu cầu xác minh', 'form'), button('Ngắt máy để hỏi người nhà', 'stopped'))}
+      ${actions(button('Xem yêu cầu xác minh', 'form'))}
     `)}
     ${scene('form', '03 / 08 · Xác minh', 'Xác minh thông tin tài khoản', `
       <dl class="call-paper call-data"><dt>Họ tên</dt><dd>Nguyễn Minh An</dd><dt>Ngân hàng</dt><dd>Ngân hàng An Tâm</dd><dt>Tài khoản</dt><dd>•••• 2468</dd></dl>
       <p>Thông tin mẫu được tạo sẵn cho trò chơi.</p>
       ${line('Người tự xưng là cán bộ', 'Chúng tôi cần xác nhận thông tin tài khoản. Sau khi xác minh, chúng tôi sẽ hướng dẫn anh/chị bảo vệ số tiền còn lại.')}
-      ${actions(button('Gửi thông tin mô phỏng', 'sent'), button('Không gửi thông tin', 'stopped'))}
+      ${actions(button('Gửi thông tin mô phỏng', 'sent'))}
     `)}
     ${scene('sent', '03 / 08 · Xác minh', 'Đã gửi', `
       <p>Dữ liệu mẫu chỉ được hiển thị trong trò chơi.</p>
-      ${actions(button('Tiếp tục', 'reflect'))}
     `)}
     ${scene('reflect', '04 / 08 · Nhật ký', 'Những điều bạn tự nhủ', `
-      <div class="bs-reflection" id="bs-reflection" aria-live="polite">
-        <span id="bs-card-count"></span><h2 id="bs-card-title"></h2><p id="bs-card-copy"></p>
+      <div class="bs-reflection" id="bs-reflection" tabindex="0" aria-label="Nhật ký. Vuốt hoặc dùng phím mũi tên để đọc." aria-live="polite">
+        <span id="bs-card-count"></span><p id="bs-card-copy"></p>
       </div>
-      <div class="bs-pager">
-        <button type="button" id="bs-prev" aria-label="Suy nghĩ trước">←</button>
-        <span>Vuốt hoặc dùng mũi tên</span>
-        <button type="button" id="bs-next" aria-label="Suy nghĩ tiếp theo">→</button>
-      </div>
+      <p class="call-swipe-hint">Vuốt ngang, kéo thẻ hoặc dùng phím mũi tên</p>
       <div id="call-after-diary" hidden>
         <p>Không phải lúc nào một người cũng tin ngay từ đầu. Đôi khi, sự tin tưởng được tạo ra từng chút một.</p>
         ${actions(button('Tiếp tục', 'confirm'))}
@@ -89,14 +87,10 @@ export default {
       ${line('Bạn', 'Chuyển toàn bộ số tiền sao?')}
       ${line('Người tự xưng là cán bộ', 'Đây là bước cuối. Sau khi hoàn tất, anh/chị sẽ được hướng dẫn nhận lại tiền.')}
       <div class="call-paper call-balance"><span>Tài khoản tiết kiệm</span><strong id="call-balance">20.000.000 đồng</strong><span>Số tiền chuyển: 20.000.000 đồng</span></div>
-      <p>Giao dịch giả lập. Hãy giữ trong ba giây hoặc thả ra để hủy.</p>
+      <p>Giao dịch giả lập. Nhấn giữ nút trong ba giây để tiếp tục.</p>
       <div class="bs-actions">
         <button type="button" id="bs-hold"><span>Nhấn và giữ để xác nhận</span></button>
-        ${button('Dừng lại và kiểm tra', 'stopped')}
       </div>
-      <details class="bs-alt"><summary>Dùng nút thay cho thao tác giữ</summary>
-        <button type="button" data-go="result" data-result="shared">Xác nhận giao dịch giả lập</button>
-      </details>
     `)}
     ${scene('result', '06 / 08 · Cuộc gọi kết thúc', 'Sự im lặng sau cuộc gọi', `
       <p>Giao dịch hoàn tất. Cuộc gọi đã kết thúc.</p>
@@ -104,10 +98,6 @@ export default {
       <p class="call-notice"><strong>Thông báo từ Mẹ</strong><br>Chiều nay con có về ăn cơm không?</p>
       <p class="call-amount">0 đồng</p>
       <p>Chỉ vài phút trước, bạn tin rằng mình đang bảo vệ số tiền đó.</p>
-      ${actions(button('Điều gì vừa xảy ra?', 'debrief'))}
-    `)}
-    ${scene('stopped', 'Cuộc gọi đã ngắt', 'Bạn đã dừng lại để kiểm tra', `
-      <p>Bạn có thể tự kiểm tra thông báo trong ứng dụng ngân hàng hoặc hỏi một người đáng tin cậy.</p>
       ${actions(button('Điều gì vừa xảy ra?', 'debrief'))}
     `)}
     ${scene('debrief', '07 / 08 · Nhìn lại', 'Bóc tách cuộc gọi', `
@@ -128,7 +118,7 @@ export default {
         <li>Nếu đã chuyển tiền hoặc lộ thông tin, liên hệ ngân hàng ngay để được hỗ trợ và trình báo công an.</li>
       </ol>
       <p>Bị lừa không có nghĩa là bạn kém thông minh. Kẻ lừa đảo tìm cách khiến bạn sợ hãi và không có thời gian suy nghĩ.</p>
-      ${actions(button('Chơi lại', 'intro'), '<a href="practice.html">Kết thúc</a>')}
+      ${actions(button('Chơi lại', 'intro'), '<a href="index.html">Kết thúc</a>')}
     `)}
   `,
 };

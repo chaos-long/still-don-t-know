@@ -1,6 +1,5 @@
 .lab-landing,
-.lab-explore,
-.lab-briefing {
+.lab-explore {
   --lab-ink: #182838;
   --lab-blue: #163b69;
   --lab-paper: #fbf2dd;
@@ -96,13 +95,6 @@ body:has(.lab-landing) .skip-link { z-index: 25; color: #182838; }
 
 .lab-start:hover { background: #ffe39b; }
 .lab-start span { font-size: 1.45rem; line-height: 1; }
-
-.lab-browse {
-  color: #e6eef7;
-  font-size: .84rem;
-  font-weight: 700;
-  text-underline-offset: 4px;
-}
 
 .lab-art { position: absolute; inset: 0; pointer-events: none; }
 
@@ -227,87 +219,13 @@ body:has(.lab-landing) .skip-link { z-index: 25; color: #182838; }
   transform: rotate(-9deg);
 }
 
-.lab-briefing {
-  width: min(calc(100% - 32px), 510px);
-  max-height: calc(100% - 32px);
-  padding: clamp(20px, 5vw, 42px);
-  border: 2px solid var(--lab-ink);
-  border-radius: 18px;
-  background: #fffaf0;
-  text-align: left;
-}
-
-.lab-briefing::backdrop { background: #0f213bd9; }
-
-.lab-briefing .lab-kicker {
-  justify-content: start;
-  padding-right: 32px;
-  color: var(--lab-blue);
-}
-
-.lab-briefing h2 {
-  margin: 0;
-  font-size: clamp(1.55rem, 4vw, 2.4rem);
-  line-height: 1.15;
-  letter-spacing: -.04em;
-}
-
-.lab-briefing h2:focus { outline: none; }
-.lab-briefing-copy { margin: 14px 0; }
-
-.lab-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: #eadecb;
-  color: var(--lab-ink);
-  font: 1.5rem/1 sans-serif;
-  cursor: pointer;
-}
-
-.lab-alert {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin: 16px 0;
-  padding: 10px;
-  border-radius: 10px;
-  background: #e4edf9;
-  font-size: .88rem;
-}
-
-.lab-alert-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--lab-blue);
-  color: white;
-  font-size: 1.1rem;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .lab-intro { animation: lab-reveal .55s ease-out both; }
-  .lab-briefing[open] { animation: lab-reveal .32s ease-out both; }
-  .lab-briefing[open] .lab-briefing-copy { animation: lab-reveal .36s .10s ease-out both; }
-  .lab-briefing[open] .lab-alert { animation: lab-reveal .38s .24s ease-out both; }
-  .lab-briefing[open] .lab-alert-icon { animation: lab-signal .45s .66s ease-in-out 2; }
 }
 
 @keyframes lab-reveal {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes lab-signal {
-  0%, 100% { transform: rotate(0); }
-  35% { transform: rotate(-10deg); }
-  70% { transform: rotate(9deg); }
 }
 
 .lab-explore { padding-block: clamp(42px, 7vw, 86px); background: #fffbf1; }

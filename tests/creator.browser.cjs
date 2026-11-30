@@ -192,7 +192,7 @@ async function playBranch(option, heading, peer, sent, switching = '[data-sp="op
   const imageFile = path.join(scratch, 'attachment.png');
   await fs.writeFile(imageFile, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kvX8AAAAASUVORK5CYII=', 'base64'));
 
-  await navigate('practice.html');
+  await navigate('index.html');
   await click('a[href="creator.html"]');
   await until(() => js('return !document.querySelector("[data-action=new-draft]").disabled'), 'Màn của tôi');
   await click(action('new-draft'));
@@ -384,14 +384,13 @@ async function playBranch(option, heading, peer, sent, switching = '[data-sp="op
   await click(play + ' .sp-exit');
   console.log('PASS Tiếp tục theo dàn cảnh mới và cảnh báo về cảnh chưa có đường đi');
 
-  await navigate('practice.html');
-  await click('a[href="story.html"]');
+  await navigate('story.html');
   await until(() => show('#story-app [data-sp="continue"]'), 'màn Trước giờ tổng duyệt cũ');
   await click('#story-app [data-sp="continue"]');
   await until(() => show('#story-app .sp-next-chat [data-sp="open"]'), 'chuyển chat màn cũ');
   await click('#story-app .sp-next-chat [data-sp="open"]');
   assert.match(await text('#story-app .sp-header-copy'), /Văn nghệ 11A2/);
-  console.log('PASS Mở màn cũ từ Thực hành và tiếp tục sang cuộc chat kế tiếp');
+  console.log('PASS Mở màn cũ và tiếp tục sang cuộc chat kế tiếp');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;

@@ -9,7 +9,7 @@ export default {
   content: `
     <section class="bs-game" aria-label="${title}">
       <header class="bs-top">
-        <a href="practice.html">← Thực hành</a>
+        <a href="index.html">← Trang chủ</a>
         <span>${title}</span>
         <button type="button" id="bs-sound" aria-pressed="false" hidden>Âm thanh</button>
       </header>
@@ -86,7 +86,7 @@ export default {
       </div>
       <div class="bs-actions">
         <button type="button" data-go="call">Chơi lại</button>
-        <a href="practice.html">Xem các tình huống</a>
+        <a href="index.html">Về trang chủ</a>
       </div>
     </template>
   `,

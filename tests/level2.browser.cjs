@@ -47,7 +47,7 @@ async function action(name) {
 const selectTab=(target)=>click(`#m2-appnav [data-m2="nav"][data-target="${target}"]`);
 const mainText=()=>js('return document.querySelector("#m2-main").innerText');
 const getState=()=>js('return JSON.parse(localStorage.getItem("lab-an-toan-so:exercise:level2"))');
-async function fresh(){await nav('practice.html');
+async function fresh(){await nav('index.html');
   await js('localStorage.clear()');
   await nav('level2.html');
   await action('start');
@@ -68,14 +68,11 @@ async function fresh(){await nav('practice.html');
  }
  if(!ready)throw new Error('ChromeDriver did not become ready; check CHROMEDRIVER and Chromium installation.');
  const session=await req('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{...(process.env.CHROME_BINARY ? {binary:process.env.CHROME_BINARY} : {}),args:['--headless=new','--disable-dev-shm-usage','--window-size=1280,900',`--user-data-dir=${profile}`,...(process.env.CHROME_NO_SANDBOX === '1' ? ['--no-sandbox'] : [])]}}}});sid=session.sessionId;
- await test('Danh sách thực hành và lọc',async()=>{
-  await nav('practice.html');
-  await js('localStorage.clear()');
-  assert.match(await js('return document.body.innerText'),/Tao đây, Minh đây/);
-  await textInput('#exercise-search','tao day minh day');
-  assert.equal(await js('return [...document.querySelectorAll(".practice-card")].filter(e=>!e.hidden).map(e=>e.querySelector(".card-title").textContent).join()'),'Tao đây, Minh đây');
-  await js('const e=document.querySelector("#exercise-category");e.value="Chat/Call App";e.dispatchEvent(new Event("change",{bubbles:true}))');
-  assert.equal(await js('return [...document.querySelectorAll(".practice-card")].filter(e=>!e.hidden).length'),1)
+ await test('Trang chủ mở trực tiếp kịch bản 9 giờ 17',async()=>{
+  await nav('index.html');
+  await click('a.lab-start');
+  assert.equal(await js('return location.pathname'),'/call-917.html');
+  assert.match(await js('return document.querySelector("#bs-stage h1").textContent'),/nhận ra một cuộc gọi lừa đảo/);
  });
  await test('Chat nhận từng tin theo đúng thứ tự và giữ lịch sử qua tải lại', async () => {
   await fresh();
@@ -205,7 +202,7 @@ async function fresh(){await nav('practice.html');
   assert.match(await mainText(),/300\.000/)
  });
  await test('Khôi phục khi dữ liệu lưu không hợp lệ',async()=>{
-  await nav('practice.html');
+  await nav('index.html');
   await js('localStorage.setItem("lab-an-toan-so:exercise:level2","{invalid")');
   await nav('level2.html');
   assert.ok(await visible('#m2-intro'));
@@ -239,7 +236,7 @@ async function fresh(){await nav('practice.html');
   await js('localStorage.removeItem("lab-an-toan-so:exercise:cong-an-gia")')
  });
  await test('Màn 1 chặn vẫn hoàn thành',async()=>{
-  await nav('practice.html');
+  await nav('index.html');
   await js('localStorage.clear()');
   await nav('exercise.html');
   await click('#start-exercise');
@@ -254,7 +251,7 @@ async function fresh(){await nav('practice.html');
  });
  await test('Điện thoại không tràn ngang',async()=>{
   await command('POST','/window/rect',{width:390,height:844});
-  for(const p of ['index.html','practice.html','level2.html','workspace.html']){await nav(p);const d=await js('return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}');
+  for(const p of ['index.html','call-917.html','level2.html','workspace.html']){await nav(p);const d=await js('return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}');
   assert.ok(d.scroll<=d.width,`${p}: ${JSON.stringify(d)}`)}
  });
  await test('Chặn không tự mở lại chat hay chuyển tiền',async()=>{
@@ -331,7 +328,7 @@ async function fresh(){await nav('practice.html');
   await action('transfer');
   assert.match(await mainText(),/300\.000/)});
  await test('Truyện tin nhắn: phát tuần tự, chuyển chat, nội dung bắt buộc và kết thúc',async()=>{
-  await nav('practice.html');
+  await nav('index.html');
   await js('localStorage.clear()');
   await nav('story.html');
   const storyState=()=>js('return JSON.parse(localStorage.getItem("lab-an-toan-so:story:truoc-gio-tong-duyet"))');

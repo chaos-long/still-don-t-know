@@ -129,8 +129,8 @@
       retry.addEventListener('click', () => { closeDialog(); startExercise(); });
       const back = document.createElement('a');
       back.className = 'button button-secondary';
-      back.href = 'practice.html';
-      back.textContent = 'Về trang Thực hành';
+      back.href = 'index.html';
+      back.textContent = 'Về trang chủ';
       dialogActions.append(retry, back);
     } else {
       const note = document.createElement('p');

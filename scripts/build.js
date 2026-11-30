@@ -1,7 +1,7 @@
-import { mkdir, copyFile, writeFile, readdir } from 'node:fs/promises';
+import { mkdir, copyFile, writeFile, readdir, rm } from 'node:fs/promises';
 import { siteName } from '../src/config.js';
 import home from '../src/pages/home.js';
-import practice from '../src/pages/practice.js';
+
 import knowledge from '../src/pages/knowledge.js';
 import exercise from '../src/pages/exercise.js';
 import workspace from '../src/pages/workspace.js';
@@ -14,13 +14,14 @@ import deliveryCall from '../src/pages/delivery-call.js';
 import backstage from '../src/pages/backstage.js';
 import call917 from '../src/pages/call-917.js';
 
-const navPages = [ ['index.html', home], ['practice.html', practice], ['knowledge.html', knowledge] ];
+const navPages = [ ['index.html', home], ['knowledge.html', knowledge] ];
 const pages = [...navPages, ['exercise.html', exercise], ['level2.html', level2], ['level3.html', level3], ['story.html', story], ['workspace.html', workspace], ['creator.html', creator], ['losemoneylosein4.html', loseMoney], ['delivery-call.html', deliveryCall], ['backstage.html', backstage], ['call-917.html', call917]];
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 await mkdir('dist/assets', { recursive: true });
+await rm('dist/practice.html', { force: true });
 await Promise.all((await readdir('src/assets')).map(file => copyFile(`src/assets/${file}`, `dist/assets/${file}`)));
 for (const [file, page] of pages) {
-  const current = ['exercise.html', 'level2.html', 'level3.html', 'story.html', 'workspace.html', 'creator.html', 'losemoneylosein4.html', 'delivery-call.html', 'backstage.html', 'call-917.html'].includes(file) ? 'practice.html' : file;
+  const current = ['exercise.html', 'level2.html', 'level3.html', 'story.html', 'workspace.html', 'creator.html', 'losemoneylosein4.html', 'delivery-call.html', 'backstage.html', 'call-917.html'].includes(file) ? 'index.html' : file;
   const links = navPages.map(([href, item]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}>${item.title}</a>`).join('');
   const pageStyles = (page.styles || []).map(asset => `<link rel="stylesheet" href="assets/${asset}">`).join('');
   const pageScripts = (page.scripts || []).map(asset => `<script src="assets/${asset}" defer></script>`).join('');

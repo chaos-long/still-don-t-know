@@ -2,7 +2,7 @@ window.mountStoryPlayer = (root, story, options = {}) => {
   const events = new AbortController();
   const { signal } = events;
   const { inline = false, snapshot = false, saveProgress = true, onExit } = options;
-  const exitHref = options.exitHref || 'practice.html';
+  const exitHref = options.exitHref || 'index.html';
   root.classList.add('sp-player');
   root.classList.toggle('sp-inline', inline);
 
