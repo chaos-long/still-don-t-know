@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb';
+import { defaultBank } from './quiz-bank.js';
 
 export class DatabaseUnavailable extends Error {
   name = 'DatabaseUnavailable';
@@ -6,6 +7,7 @@ export class DatabaseUnavailable extends Error {
 
 export function createMongoStore({ uri, name = 'lab_an_toan_so' } = {}) {
   let connection;
+  let learning;
 
   async function connect() {
     if (!uri) throw new DatabaseUnavailable('Cần cấu hình MONGODB_URI.');
@@ -26,7 +28,7 @@ export function createMongoStore({ uri, name = 'lab_an_toan_so' } = {}) {
         sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
         attempts.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       ]);
-      return { client, users, sessions, attempts };
+      return { client, db, users, sessions, attempts };
     } catch (error) {
       await client.close().catch(() => {});
       throw error;
@@ -41,7 +43,37 @@ export function createMongoStore({ uri, name = 'lab_an_toan_so' } = {}) {
     return connection;
   }
 
+  async function setupLearning() {
+    const { db } = await collections();
+    const progress = db.collection('game_progress');
+    const bank = db.collection('quiz_questions');
+    const sets = db.collection('quiz_sets');
+    const rounds = db.collection('quiz_attempts');
+    await Promise.all([
+      progress.createIndex({ userId: 1, gameId: 1 }, { unique: true }),
+      sets.createIndex({ userId: 1, id: 1 }, { unique: true }),
+      rounds.createIndexes([
+        { key: { userId: 1, id: 1 }, unique: true },
+        { key: { userId: 1, status: 1, updatedAt: -1, _id: -1 } },
+      ]),
+      bank.bulkWrite(defaultBank.map(question => ({
+        updateOne: { filter: { _id: question._id }, update: { $setOnInsert: question }, upsert: true },
+      })), { ordered: false }).catch(error => {
+        // Two Vercel instances can seed the same fixed IDs on their first request.
+        if (!error.writeErrors?.length || error.writeErrors.some(item => item.code !== 11000)) throw error;
+      }),
+    ]);
+    return { progress, bank, sets, rounds };
+  }
+
   return {
+    learningCollections() {
+      learning ??= setupLearning().catch(error => {
+        learning = undefined;
+        throw error;
+      });
+      return learning;
+    },
     async createUser(username, passwordHash) {
       const { users } = await collections();
       const now = new Date();
@@ -98,6 +130,7 @@ export function createMongoStore({ uri, name = 'lab_an_toan_so' } = {}) {
     async close() {
       const opened = await connection?.catch(() => null);
       connection = undefined;
+      learning = undefined;
       await opened?.client.close();
     },
   };

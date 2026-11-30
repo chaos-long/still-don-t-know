@@ -11,11 +11,11 @@ npm ci
 npm run dev
 ```
 
-Mở `http://127.0.0.1:4173`. Khi chưa có `MONGODB_URI`, bạn vẫn có thể xem hai trang tài khoản. Việc đăng ký và đăng nhập cần kết nối MongoDB. `npm run build` tạo bản kiểm tra mẫu HTML trong `dist/`. Website có xác thực phải chạy qua máy chủ Express.
+Mở `http://127.0.0.1:4173`. Khi chưa có `MONGODB_URI`, khách vẫn có thể chơi các bài thực hành và đọc sổ tay kiến thức. Đăng ký, đăng nhập và đồng bộ dữ liệu cần MongoDB. `npm run build` tạo bản kiểm tra mẫu HTML trong `dist/`. Dùng máy chủ Express để chạy đầy đủ các luồng tài khoản và lưu tiến độ.
 
 ## Tài khoản
 
-Người dùng đăng ký trên `/register.html` và đăng nhập trên `/login.html`. Tên đăng nhập không phân biệt chữ hoa và chữ thường. Sau khi đăng nhập, người dùng vào trang chủ. Nút **Đăng xuất** nằm ở góc trên bên phải trên các trang có header.
+Trang chủ mở trực tiếp trò chơi. Nút **Đăng nhập / Đăng ký** trên header mở `/login.html`, nơi có liên kết đăng ký. Tên đăng nhập không phân biệt chữ hoa và chữ thường. Sau khi đăng nhập, người dùng vào trang chủ và nút ở góc trên bên phải chuyển thành **Đăng xuất**.
 
 Nếu người dùng quên mật khẩu, quản trị viên chạy lệnh sau từ máy có quyền kết nối cơ sở dữ liệu của ứng dụng.
 
@@ -32,8 +32,14 @@ Máy chủ tự tạo các chỉ mục khi kết nối lần đầu. Tài khoả
 | `users` | Tên đăng nhập chuẩn hóa và duy nhất, bản băm mật khẩu scrypt, phiên bản mật khẩu và mốc thời gian. |
 | `sessions` | Bản băm mã phiên, mã người dùng, phiên bản mật khẩu và thời hạn 7 ngày. |
 | `auth_attempts` | Bộ đếm đăng ký và đăng nhập dùng chung giữa các máy chủ, hết hạn sau mỗi khoảng 15 phút. |
+| `game_progress` | Mỗi cặp tài khoản và trò chơi có một mốc lưu cùng số phiên bản. |
+| `quiz_questions` | Ngân hàng gốc được nạp khi dùng tính năng học lần đầu. Mỗi câu có mã cố định. |
+| `quiz_sets` | Bộ câu hỏi, đáp án và lời giải do tài khoản soạn hoặc nhập. |
+| `quiz_attempts` | Bản câu hỏi cố định, câu trả lời, điểm và trạng thái của từng lượt làm. |
 
 API cùng tên miền gồm `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout` và `GET /api/auth/session`. Đăng ký và đăng nhập nhận JSON với `username` và `password`. Các yêu cầu POST cần header `Origin` trùng với địa chỉ đang truy cập. Đăng nhập cấp cookie phiên và đăng xuất thu hồi phiên.
+
+API `/api/progress`, `/api/quiz/sets` và `/api/quiz/attempts` lấy tài khoản từ cookie phiên. Yêu cầu ghi cần đúng `Origin`. Việc cập nhật tiến độ, bộ câu hỏi và câu trả lời dùng số phiên bản để phát hiện thay đổi đồng thời.
 
 ## Triển khai
 
@@ -42,9 +48,17 @@ API cùng tên miền gồm `POST /api/auth/register`, `POST /api/auth/login`, `
 
 ## Kiểm tra kiến thức
 
-Cuối màn **Cuộc gọi lúc 9 giờ 17**, chọn **Kiểm tra kiến thức của bạn**. Mỗi lượt mặc định lấy 10 tin nhắn từ ngân hàng gốc. Người chơi phân loại **Lừa đảo** hoặc **An toàn**.
+Mở **Làm trắc nghiệm** hoặc **Tạo bộ câu hỏi** trong mục Kiến thức. Hai tính năng này cần đăng nhập. Mỗi lượt mặc định lấy 10 tin nhắn từ ngân hàng gốc. MongoDB giữ tiến độ và kết quả để tài khoản có thể tiếp tục lượt đang làm hoặc xem lại các câu đã trả lời trên thiết bị khác.
 
-Giáo viên có thể chọn **Tạo bộ câu hỏi**, soạn tin nhắn và lời giải, lưu bộ trên trình duyệt hoặc xuất tệp JSON. Học sinh mở bài kiểm tra, chọn **Nhập bộ câu hỏi** rồi chọn tệp giáo viên gửi. Công cụ soạn truyện phân nhánh vẫn mở trực tiếp qua `tao-man-choi.html`.
+Giáo viên có thể lưu bộ câu hỏi vào tài khoản hoặc xuất tệp JSON. Học sinh mở bài kiểm tra và chọn **Nhập bộ câu hỏi** để lưu bản riêng từ tệp giáo viên gửi. Công cụ soạn truyện phân nhánh tại `tao-man-choi.html` dùng IndexedDB của trình duyệt cho bản nháp và ảnh.
+
+## Tiến độ trò chơi
+
+Workspace hiển thị mốc lưu của tám trò chơi chính thức. Khách lưu tiến độ trên trình duyệt đang dùng. Khi đã đăng nhập, người chơi có thể chọn **Chuyển tiến độ** cho từng trò chơi của khách. Bản của khách vẫn có thể tiếp tục sử dụng khi đăng xuất.
+
+Tài khoản đồng bộ mốc cảnh, lựa chọn và kết quả của trò chơi. Nội dung chat do người chơi gõ và ảnh đính kèm chỉ dùng trong phiên mô phỏng. Cảnh có bộ hẹn giờ chạy lại từ đầu cảnh khi mở mốc lưu. Khi mất mạng, trình duyệt giữ thay đổi chờ đồng bộ. Nếu hai thiết bị có tiến độ khác nhau, người chơi chọn phiên bản để tiếp tục.
+
+Workspace, trang trò chơi và thư viện bộ câu hỏi nhập các bản lưu cũ đã gắn với tài khoản trên trình duyệt. Các bản lưu cũ chưa gắn tài khoản vẫn nằm ở vị trí lưu ban đầu.
 
 ## Kiểm thử
 
@@ -67,5 +81,3 @@ Chạy riêng luồng soạn, chơi thử và xuất–nhập bằng `npm run te
 - `src/assets/`: giao diện và các tương tác chạy trên trình duyệt.
 - `app.js` và `src/server/`: phục vụ website, xử lý xác thực và truy cập MongoDB.
 - `scripts/`: tạo mẫu HTML, chạy máy chủ và đặt lại mật khẩu.
-
-Tiến độ bài tập, bộ câu hỏi và bản nháp được lưu riêng theo tài khoản bằng localStorage và IndexedDB trên cùng trình duyệt. Dữ liệu này không đồng bộ giữa các thiết bị. Dữ liệu từ trước khi có tài khoản vẫn nằm trong trình duyệt và không tự gán cho tài khoản mới. Khi có hai bài đang làm, Workspace cho phép chọn bài để tiếp tục.

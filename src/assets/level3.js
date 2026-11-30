@@ -1,9 +1,11 @@
-(() => {
+(async () => {
   const app = document.querySelector('#level3-app');
   if (!app) return;
   const scenario = window.level3Scenario || {};
   const d = scenario.dialogues || {};
-  const key = window.labAccount.storageKey('exercise:level3');
+  app.inert = true;
+  const checkpoint = await window.labProgress.open('level3');
+  app.inert = false;
   const intro = app.querySelector('#m3-intro');
   const game = app.querySelector('#m3-game');
   const inboxBar = app.querySelector('#m3-inbox-bar');
@@ -13,7 +15,6 @@
   const nav = app.querySelector('#m3-appnav');
   const dialog = app.querySelector('#m3-dialog');
   const dialogBody = app.querySelector('#m3-dialog-body');
-  const storageWarning = app.querySelector('#m3-storage-warning');
 
   const defaultState = (screen = 'lock') => ({
     status: 'active',
@@ -38,25 +39,12 @@
     result: null
   });
 
-  let state = null;
-  let storageAvailable = true;
+  let state = checkpoint.state ? { ...defaultState(), ...checkpoint.state } : null;
   let focusBeforeDialog = null;
   let messageTimer;
 
-  try {
-    const raw = localStorage.getItem(key);
-    let saved = null;
-    try { saved = JSON.parse(raw || 'null'); } catch { /* Bỏ qua dữ liệu lưu không hợp lệ */ }
-    const allowed = ['lock','chat-scammer','chat-khanh','profile','frame-inspector','contacts','call-khanh','call-lan','scammer-call','wallet','confirm','history','evidence','report','blocked','result'];
-    if (saved && ['active','completed'].includes(saved.status) && allowed.includes(saved.screen)) {
-      state = {...defaultState(), ...saved};
-      if (state.status === 'completed' && !state.result) state = null;
-    }
-  } catch { storageAvailable = false; if (storageWarning) storageWarning.hidden = false; }
-
   function save() {
-    try { localStorage.setItem(key, JSON.stringify(state)); }
-    catch { storageAvailable = false; if (storageWarning) storageWarning.hidden = false; }
+    checkpoint.save(state);
   }
 
   function navScreen(screen) {

@@ -20,6 +20,7 @@ export default {
     <section class="lab-explore" aria-labelledby="explore-title">
       <div class="wrap">
         <h2 id="explore-title">Khám phá Lab An Toàn Số</h2>
+        <p id="home-guest-transfer" hidden><a href="workspace.html#progress-transfer">Chuyển tiến độ đã chơi với tư cách khách</a></p>
         <div class="lab-links">
           <a href="workspace.html"><strong>Workspace</strong><span>Tiếp tục bài đang làm.</span><b aria-hidden="true">↗</b></a>
           <a href="knowledge.html"><strong>Kiến thức</strong><span>Học cách kiểm chứng và bảo vệ thông tin cá nhân.</span><b aria-hidden="true">↗</b></a>

@@ -2,13 +2,22 @@ import express from 'express';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { MongoError } from 'mongodb';
-import { appPages, authPages, renderPage } from './src/site.js';
+import { appPages, authPages, publicPages, renderPage } from './src/site.js';
 import { AuthError, createAuth, sessionDuration } from './src/server/auth.js';
 import { normalizeUsername } from './src/server/credentials.js';
 import { deploymentSettings } from './src/server/env.js';
+import { registerLearningRoutes } from './src/server/learning.js';
 import { createMongoStore, DatabaseUnavailable } from './src/server/mongo.js';
 
-const publicAssets = new Set(['style.css', 'auth.css', 'session.js', 'logo.png', 'favicon.png']);
+const publicAssets = new Set([
+  'style.css', 'auth.css', 'session.js', 'logo.png', 'favicon.png', 'menu.js', 'learning.css',
+  'learning-api.js', 'game-progress.js', 'game-progress-data.js', 'story-receipt.svg',
+  'level3-deepfake-preview.svg', 'level3-friendlist.svg', 'level3-story-post.svg',
+]);
+for (const file of publicPages) {
+  const { scripts = [], styles = [] } = appPages.get(file);
+  for (const asset of [...scripts, ...styles]) publicAssets.add(asset);
+}
 const assetName = /^[a-z0-9][a-z0-9.-]*\.(css|js|png|svg)$/;
 const parsedBody = [
   express.json({ limit: '8kb', inflate: false }),
@@ -97,6 +106,8 @@ export function createApp({
     res.json(session);
   });
 
+  registerLearningRoutes(app, { auth, store, sessionToken: token, sameOrigin });
+
   app.get([...authPages.keys()].map(file => '/' + file), async (req, res) => {
     if (await auth.session(token(req))) return res.redirect(302, '/');
     const file = req.path.slice(1);
@@ -107,9 +118,13 @@ export function createApp({
   });
 
   app.get(['/', ...[...appPages.keys()].map(file => '/' + file)], async (req, res) => {
-    const session = await auth.session(token(req));
-    if (!session) return res.redirect(302, '/login.html');
     const file = req.path === '/' ? 'index.html' : req.path.slice(1);
+    const isPublic = publicPages.has(file);
+    const session = await auth.session(token(req)).catch(error => {
+      if (isPublic && (error instanceof DatabaseUnavailable || error instanceof MongoError)) return null;
+      throw error;
+    });
+    if (!session && !isPublic) return res.redirect(302, '/login.html');
     res.send(renderPage(file, { session, authChanged: req.path === '/' && req.query['signed-in'] === '1' }));
   });
 

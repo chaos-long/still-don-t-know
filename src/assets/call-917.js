@@ -60,6 +60,7 @@ window.labCall917 = {
     const actions = stage.querySelector('.bs-actions');
     const heading = stage.querySelector('h1');
     if (!dialogue.length || !actions || !heading) return;
+    callStarted ??= Date.now();
     stage.classList.add('call-cinematic');
     actions.hidden = true;
 

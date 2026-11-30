@@ -1,8 +1,10 @@
-(() => {
+(async () => {
   const app = document.querySelector('#exercise-app');
   if (!app) return;
 
-  const storageKey = window.labAccount.storageKey('exercise:cong-an-gia');
+  app.inert = true;
+  const checkpoint = await window.labProgress.open('exercise');
+  app.inert = false;
   const warning = 'Công an sẽ không làm việc với công dân bằng các ứng dụng nhắn tin như Zalo, Messenger,... Thay vào đó sẽ liên hệ với các công dân cần thiết bằng văn bản gửi đến địa phương. Do vậy không được gửi thông tin cá nhân cho người lạ đột nhiên nhắn tin nhận là công an.';
   const $ = selector => app.querySelector(selector);
   const intro = $('#exercise-intro');
@@ -24,27 +26,12 @@
   const dialogDescription = $('#dialog-description');
   const dialogExtra = $('#dialog-extra');
   const dialogActions = $('#dialog-actions');
-  const storageNotice = $('#storage-notice');
-  let status = 'not-started';
-  let storageAvailable = true;
+  let status = checkpoint.state || 'not-started';
   let focusAfterDialog = null;
-
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved === 'active' || saved === 'completed') status = saved;
-  } catch {
-    storageAvailable = false;
-    storageNotice.hidden = false;
-  }
 
   function saveStatus(next) {
     status = next;
-    try { localStorage.setItem(storageKey, next); }
-    catch {
-      storageAvailable = false;
-      storageNotice.hidden = false;
-      feedback.textContent = 'Trình duyệt không cho phép lưu tiến độ; bạn có thể tiếp tục trong phiên này.';
-    }
+    checkpoint.save(next);
   }
 
   function showState(next, focusInput = false) {
@@ -54,7 +41,6 @@
     chat.hidden = !showChat;
     app.classList.toggle('is-active', showChat);
     if (showChat) chat.dataset.view = 'chat';
-    if (showChat && !storageAvailable) feedback.textContent = 'Trình duyệt không cho phép lưu tiến độ; bạn có thể tiếp tục trong phiên này.';
     if (showChat && focusInput) input.focus();
   }
 

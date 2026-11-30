@@ -2,14 +2,16 @@
   const root = document.querySelector('#quiz-author');
   if (!root) return;
   const model = window.labQuiz;
+  const { newId } = window.labLearning;
   const find = id => root.querySelector('#author-' + id);
   const fields = [...find('fields').querySelectorAll('[data-field]')];
   const list = find('list');
   const library = find('library');
   const name = find('name');
   const blank = () => ({channel:'', sender:'', context:'', message:'', answer:'', explanation:''});
-  let sets = model.read();
+  let sets = [];
   let id = '';
+  let revision = 0;
   let questions = [blank()];
   let index = 0;
   let dirty = false;
@@ -52,47 +54,76 @@
   }
 
   function renderLibrary() {
-    library.replaceChildren(new Option('Bộ mới', ''), ...sets.map(set => new Option(set.title, set.id)));
+    library.replaceChildren(new Option('Bộ mới', ''), ...sets.map(set =>
+      new Option(set.title + (set.pending ? ' · Chưa đồng bộ' : ''), set.id)));
     library.value = id;
   }
 
-  function openSet(nextId) {
-    if (dirty && !window.confirm('Bạn có thay đổi chưa lưu. Chuyển bộ câu hỏi?')) {
-      library.value = id;
-      return;
-    }
-    const set = sets.find(item => item.id === nextId);
+  function loadForm(set) {
     id = set?.id || '';
+    revision = set?.revision || 0;
     name.value = set?.title || '';
     questions = set ? set.questions.map(item => ({...item})) : [blank()];
     index = 0;
     dirty = false;
-    notice('');
     renderLibrary();
     renderQuestions();
   }
 
-  function draft() { return model.validate({version:1, title:name.value, questions}); }
-
-  function save() {
-    const clean = draft();
-    const nextId = id || Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16).padStart(8, '0')).join('');
-    const updated = {id:nextId, ...clean};
-    const previous = model.read();
-    const next = previous.some(item => item.id === nextId)
-      ? previous.map(item => item.id === nextId ? updated : item)
-      : [...previous, updated];
-    model.save(next);
-    sets = next;
-    id = nextId;
-    dirty = false;
-    renderLibrary();
-    notice('Đã lưu bộ câu hỏi trên trình duyệt này.');
+  async function openSet(nextId) {
+    if (dirty && !window.confirm('Bạn có thay đổi chưa lưu. Chuyển bộ câu hỏi?')) {
+      library.value = id;
+      return;
+    }
+    try {
+      const set = nextId ? await model.openSet(nextId) : null;
+      loadForm(set);
+      notice(set?.pending ? 'Bộ câu hỏi đang chờ đồng bộ. Bấm Lưu để thử lại.' : '');
+    } finally {
+      library.value = id;
+    }
   }
 
-  function handle(action) {
-    try { action(); }
-    catch (error) { notice(error.name === 'QuotaExceededError' ? 'Trình duyệt đã hết chỗ lưu. Bạn vẫn có thể xuất tệp.' : error.message); }
+  async function draft() {
+    const { validateQuizSet } = await model.data;
+    return validateQuizSet({ version: 1, title: name.value, questions });
+  }
+
+  async function save() {
+    const clean = await draft();
+    id ||= newId();
+    let result;
+    try { result = await model.save(id, revision, clean); }
+    catch (error) {
+      dirty = !error.savedOnDevice;
+      throw error;
+    }
+    dirty = false;
+    if (!result) {
+      notice('Bộ câu hỏi đang chờ bạn chọn bản lưu.');
+      return false;
+    }
+    sets = [result, ...sets.filter(set => set.id !== id)];
+    if (JSON.stringify(result.questions) !== JSON.stringify(clean.questions) || result.title !== clean.title) loadForm(result);
+    else {
+      revision = result.revision;
+      renderLibrary();
+    }
+    notice('Đã lưu bộ câu hỏi vào tài khoản.');
+    return true;
+  }
+
+  async function handle(action) {
+    if (root.inert) return;
+    const focus = document.activeElement;
+    root.inert = true;
+    try { await action(); }
+    catch (error) {
+      notice(error.savedOnDevice ? 'Đã giữ bản trên thiết bị. Bấm Lưu để thử lại.' : error.message);
+    } finally {
+      root.inert = false;
+      if (focus?.isConnected) focus.focus();
+    }
   }
 
   name.addEventListener('input', () => { dirty = true; });
@@ -102,8 +133,8 @@
     list.children[index].firstElementChild.textContent = label(index);
     preview();
   });
-  library.addEventListener('change', () => openSet(library.value));
-  find('new').addEventListener('click', () => openSet(''));
+  library.addEventListener('change', () => void handle(() => openSet(library.value)));
+  find('new').addEventListener('click', () => void handle(() => openSet('')));
   find('add').addEventListener('click', () => {
     questions.push(blank());
     index = questions.length - 1;
@@ -119,12 +150,11 @@
     fields[0].focus();
   });
   find('save').addEventListener('click', () => handle(save));
-  find('test').addEventListener('click', () => handle(() => {
-    save();
-    location.href = 'kiem-tra-kien-thuc.html?set=' + encodeURIComponent(id);
+  find('test').addEventListener('click', () => handle(async () => {
+    if (await save()) location.href = 'kiem-tra-kien-thuc.html?set=' + encodeURIComponent(id);
   }));
-  find('export').addEventListener('click', () => handle(() => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(draft(), null, 2)], {type:'application/json'}));
+  find('export').addEventListener('click', () => handle(async () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(await draft(), null, 2)], {type:'application/json'}));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'bo-cau-hoi.lab-quiz.json';
@@ -136,4 +166,11 @@
   renderLibrary();
   renderQuestions();
   root.hidden = false;
+  void handle(async () => {
+    const loaded = await model.library();
+    sets = loaded.sets;
+    renderLibrary();
+    if (loaded.offline) notice('Chưa tải được thư viện. Bạn có thể soạn bộ mới và lưu lại khi có mạng.');
+    else if (sets.some(set => set.pending)) notice('Chọn bộ chưa đồng bộ trong danh sách để xử lý bản lưu.');
+  });
 })();

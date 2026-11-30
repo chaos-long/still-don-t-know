@@ -3,14 +3,11 @@
 .quiz-panel { border: 1px solid #ffffff29; border-radius: 18px; background: var(--calif-secondary); padding: clamp(16px, 5vw, 32px); }
 .quiz-panel [hidden] { display: none; }
 .quiz-panel label { color: #ffce86; font-weight: 700; font-size: .88rem; }
-.quiz-panel progress { display: block; width: 100%; margin: 8px 0 20px; height: 9px; accent-color: #f59e0b; }
-.quiz-feedback { padding: clamp(15px, 4vw, 22px); border: 1px solid #ffffff29; border-radius: 12px; background: var(--calif-primary); }
-.quiz-feedback h3, .quiz-result h2 { margin: 0; line-height: 1.25; }
+.quiz-result h2 { margin: 0; line-height: 1.25; }
 .quiz-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .quiz-button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 9px 15px; border: 1px solid #ad8162; border-radius: 9px; background: #3b3029; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .quiz-button:hover { filter: brightness(1.15); }
 .quiz-primary { background: #f59e0b; border-color: #f59e0b; color: #1c1917; }
-.quiz-feedback { margin-top: 16px; }
 .quiz-score { color: #ffce86; font-size: clamp(1.65rem, 5vw, 2.6rem); font-weight: 800; margin: 8px 0; }
 
 .quiz-chat { overflow: hidden; border: 1px solid #938578; border-radius: 15px; color: var(--sp-text); background: var(--sp-bg); }
@@ -20,9 +17,6 @@
 .quiz-chat .sp-time-label { margin: 0 auto 12px; width: fit-content; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .quiz-chat .sp-message { max-width: 92%; }
 .quiz-chat .sp-bubble { text-align: left; }
-#quiz-choices { display: grid; grid-template-columns: 1fr 1fr; }
-#quiz-choices [data-answer="scam"] { background: #712e30; border-color: #d27b7e; }
-#quiz-choices [data-answer="safe"] { background: #245942; border-color: #71b693; }
 .quiz-input { display: block; width: 100%; min-width: 0; padding: 9px 10px; color: #fff; background: #201b18; border: 1px solid #a08069; border-radius: 8px; font: inherit; }
 .quiz-file { position: relative; }
 .quiz-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
@@ -47,7 +41,31 @@
   .quiz-author-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-body:has(#quiz:not([hidden]) #quiz-round:not([hidden])) :is(.site-header, .site-footer) { display: none; }
-body:has(#quiz-round:not([hidden])) .skip-link { color: var(--calif-primary); }
-.quiz-page:has(#quiz-round:not([hidden])) { padding-block: 25px; }
-.quiz-page:has(#quiz-round:not([hidden])) > h1 { font-size: clamp(1.45rem, 4vw, 2.4rem); margin-bottom: 16px; }
+.quiz-return { display: inline-block; margin-bottom: .65rem; font-weight: 700; }
+.quiz-review { margin-block: 1.5rem 0; padding-left: 1.25rem; }
+.quiz-review li { margin-block: .75rem; overflow-wrap: anywhere; }
+.quiz-review summary { cursor: pointer; font-weight: 700; }
+.quiz-button:disabled, #quiz-round button:disabled { opacity: .55; cursor: default; }
+body:has(#quiz-round:not([hidden])) { overflow: hidden; }
+body:has(#quiz-round:not([hidden])) :is(.site-header, .site-footer) { display: none; }
+body:has(#quiz-round:not([hidden])) #main,
+.quiz-page:has(#quiz-round:not([hidden])),
+.quiz-panel:has(#quiz-round:not([hidden])) {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.quiz-page:has(#quiz-round:not([hidden])) > :is(h1, .quiz-return) { display: none; }
+#quiz-round { height: 100vh; height: 100dvh; color: var(--sp-text); font: 16px/1.45 system-ui, sans-serif; }
+#quiz-round .sp-inbox-heading p { max-width: 200px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#quiz-round .sp-back { font-size: 1.9rem; }
+#quiz-round .sp-history .sp-time-label { overflow-wrap: anywhere; }
+#quiz-round .sp-action-tray { flex-direction: column; gap: 8px; max-height: 55dvh; overflow-y: auto; justify-content: safe center; }
+.quiz-round-progress { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .35rem .7rem; }
+.quiz-round-progress progress { accent-color: var(--sp-accent); width: min(180px, 45vw); height: 8px; }
+#quiz-sync-status { margin: 0; }
+#quiz-sync-status:empty { display: none; }

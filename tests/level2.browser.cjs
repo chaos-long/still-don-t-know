@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const {startLab, signInBrowser} = require('./auth-fixture.cjs');
+const {startLab} = require('./auth-fixture.cjs');
 let lab, port, prefix, driver, driverError, profile, sid = '';
 function availablePort() {
  return new Promise((resolve, reject) => {
@@ -55,7 +55,7 @@ async function fresh(){await nav('index.html');
   await click(notification);
 }
 (async()=>{
- lab=await startLab();
+ lab=await startLab({mongo:false});
  port=await availablePort();
  prefix=`http://127.0.0.1:${port}`;
  profile=fs.mkdtempSync(path.join(os.tmpdir(),'lab-browser-test-'));
@@ -68,7 +68,6 @@ async function fresh(){await nav('index.html');
  }
  if(!ready)throw new Error('ChromeDriver did not become ready; check CHROMEDRIVER and Chromium installation.');
  const session=await req('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{...(process.env.CHROME_BINARY ? {binary:process.env.CHROME_BINARY} : {}),args:['--headless=new','--disable-dev-shm-usage','--window-size=1280,900',`--user-data-dir=${profile}`,...(process.env.CHROME_NO_SANDBOX === '1' ? ['--no-sandbox'] : [])]}}}});sid=session.sessionId;
- await signInBrowser(lab, command);
  await test('Trang chủ mở trực tiếp kịch bản 9 giờ 17',async()=>{
   await nav('index.html');
   await click('a.lab-start');
@@ -223,7 +222,10 @@ async function fresh(){await nav('index.html');
   assert.equal((await getState()).status,'active');
   assert.equal((await getState()).screen,'chat');
   await nav('workspace.html');
-  await waitFor(()=>js('return location.pathname.endsWith("level2.html")'));
+  const resume = '#workspace-games a[aria-label="Tiếp tục Tao đây, Minh đây"]';
+  await waitFor(()=>visible(resume));
+  await click(resume);
+  await waitFor(()=>visible('#m2-game'));
   assert.ok(await visible('#m2-game'));
   await command('POST','/refresh',{});
   await waitFor(()=>visible('#m2-game'));
@@ -232,8 +234,8 @@ async function fresh(){await nav('index.html');
  await test('Workspace hai bài đang làm',async()=>{
   await js('localStorage.setItem(window.labAccount.storageKey("exercise:cong-an-gia"),"active")');
   await nav('workspace.html');
-  assert.ok(await visible('#workspace-selection'));
-  assert.deepEqual(await js('return [...document.querySelectorAll("#workspace-selection a")].map(a=>a.getAttribute("href")).filter(h=>h==="exercise.html"||h==="level2.html").sort()'),['exercise.html','level2.html']);
+  await waitFor(()=>visible('#workspace-games a[aria-label="Tiếp tục Công An Giả"]'));
+  assert.ok(await visible('#workspace-games a[aria-label="Tiếp tục Tao đây, Minh đây"]'));
   await js('localStorage.removeItem(window.labAccount.storageKey("exercise:cong-an-gia"))')
  });
  await test('Màn 1 chặn vẫn hoàn thành',async()=>{
@@ -368,6 +370,9 @@ async function fresh(){await nav('index.html');
   await click('[data-option="bao-nhom"]');
   assert.equal((await storyState()).ending,'safe');
   assert.match(await js('return document.querySelector(".sp-end").textContent'),/đối chiếu biên nhận/);
+  await nav('story.html');
+  await waitFor(()=>visible('.sp-end'));
+  assert.match(await js('return document.querySelector(".sp-message.mine[data-event=d2]").textContent'),/Báo cô và nhóm/);
   await click('[data-sp="restart"]');
   assert.equal((await storyState()).sectionIndex,0);
   assert.equal(await count(),0);

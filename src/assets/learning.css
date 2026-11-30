@@ -1,0 +1,80 @@
+.learning-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.learning-actions .button, .learning-notice .button, .learning-list .button {
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.learning-notice {
+  position: fixed;
+  z-index: 12;
+  top: .65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 1.3rem);
+  width: max-content;
+  background: #fffdf9;
+  color: #34383c;
+  border: 1px solid #e7d3b1;
+  border-radius: 12px;
+  padding: .55rem .75rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  font-size: .85rem;
+  box-shadow: 0 5px 20px #2b231a24;
+}
+.learning-notice[hidden] { display: none; }
+.learning-dialog {
+  color: #262626;
+  background: #fffdf9;
+  border: 1px solid #e2d6c3;
+  border-radius: 16px;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  max-width: min(32rem, calc(100% - 2rem));
+  box-shadow: 0 18px 48px #29221d52;
+}
+.learning-dialog::backdrop { background: #24242686; backdrop-filter: blur(2px); }
+.learning-dialog h2 { font-size: 1.25rem; margin: 0; padding-right: 1.75rem; }
+.learning-dialog .learning-actions { margin-top: 1rem; }
+.learning-dialog button, .learning-notice button, .learning-list button {
+  border: 1px solid #d7c4a5;
+  background: #fff;
+  color: #39302d;
+  padding: .45rem .7rem;
+}
+.learning-dialog button:hover, .learning-notice button:hover, .learning-list button:hover { background: #fbecd5; }
+.learning-dialog .learning-dialog-close {
+  position: absolute;
+  top: .65rem;
+  right: .65rem;
+  padding: .1rem .5rem;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.learning-section { margin-block: 1.5rem 2.75rem; }
+.learning-list { display: grid; gap: .7rem; padding: 0; list-style: none; }
+.learning-list > li {
+  color: #34383c;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  padding: .8rem 1rem;
+  border: 1px solid #e6dbcf;
+  border-radius: 12px;
+  background: #fffdf9;
+}
+.learning-list p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.learning-list small { display: block; color: #625950; }
+.learning-list .learning-actions { align-items: center; }
+.learning-list .text-link { color: #814211; border-color: #be925f; margin: 0; }
+.knowledge-actions { margin-top: 1.25rem; align-items: center; }
+.knowledge-actions .button:not(.button-primary) { border: 1px solid #ad8162; border-radius: 999px; }
+.knowledge-sign-in { font-size: .85rem; }
+[data-account-id] .knowledge-sign-in { display: none; }

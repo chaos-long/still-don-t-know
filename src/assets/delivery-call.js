@@ -1,9 +1,12 @@
-(() => {
+(async () => {
   const stage = document.querySelector('#dc-stage');
   const data = document.querySelector('#dc-scenes');
   const sound = document.querySelector('#dc-sound');
   if (!stage || !data || !sound) return;
 
+  stage.inert = true;
+  const checkpoint = await window.labProgress.open('delivery-call');
+  stage.inert = false;
   const scenes = JSON.parse(data.textContent);
   const endings = new Set(['safe', 'dismissed', 'loss']);
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
@@ -73,7 +76,7 @@
     return node;
   }
 
-  function show(id, focus) {
+  function show(id, focus, save = true) {
     const scene = scenes[id];
     currentId = id;
     const screen = element('div', '', 'dc-screen');
@@ -116,9 +119,10 @@
     screen.append(actions);
     stage.replaceChildren(screen);
     stage.dataset.scene = id;
+    if (save) checkpoint.save({ scene: id });
     if (focus) heading.focus();
     syncAudio();
   }
 
-  show('call', false);
+  show(checkpoint.state?.scene || 'call', false, false);
 })();

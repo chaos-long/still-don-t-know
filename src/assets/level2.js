@@ -1,9 +1,11 @@
-(() => {
+(async () => {
   const app = document.querySelector('#level2-app');
   if (!app) return;
   const scenario = window.level2Scenario || {};
   const d = scenario.dialogues || {};
-  const key = window.labAccount.storageKey('exercise:level2');
+  app.inert = true;
+  const checkpoint = await window.labProgress.open('level2');
+  app.inert = false;
   const intro = app.querySelector('#m2-intro');
   const game = app.querySelector('#m2-game');
   const inboxBar = app.querySelector('#m2-inbox-bar');
@@ -13,8 +15,6 @@
   const nav = app.querySelector('#m2-appnav');
   const dialog = app.querySelector('#m2-dialog');
   const dialogBody = app.querySelector('#m2-dialog-body');
-  const storageWarning = app.querySelector('#m2-storage-warning');
-  const gameStorageWarning = app.querySelector('#m2-game-storage-warning');
 
   const defaultState = (screen = 'lock') => ({
     status: 'active',
@@ -41,42 +41,12 @@
     delivered: []
   });
 
-  let state = null;
-  let storageAvailable = true;
+  let state = checkpoint.state ? { ...defaultState(), ...checkpoint.state } : null;
   let focusBeforeDialog = null;
   let messageTimer;
 
-  try {
-    const raw = localStorage.getItem(key);
-    let saved = null;
-    try { saved = JSON.parse(raw || 'null'); } catch { /* Tiến độ hỏng được bỏ qua */ }
-    const allowedScreens = ['lock','chat','group','contacts','call','chat-call','vy','wallet','confirm','history','support','after-transfer','decline','result'];
-    if (saved && ['active','completed'].includes(saved.status) && allowedScreens.includes(saved.screen)) {
-      state = {...defaultState(), ...saved};
-      if (!Array.isArray(saved.chatEvents) || !Array.isArray(saved.delivered)) {
-        state.chatEvents = [];
-        state.delivered = saved.screen === 'lock' ? [] : ['minh-request', 'minh-wallet'];
-        if (saved.askedSong) rememberExchange('song');
-        if (saved.askedQuote) rememberExchange('quote');
-        if (saved.transferred) {
-          state.chatEvents.push('transfer');
-          state.delivered.push('transfer-vy', 'transfer-minh');
-        }
-      } else {
-        state.chatEvents = saved.chatEvents.filter(event => ['song', 'quote', 'transfer', 'decline'].includes(event));
-      }
-      if (state.status === 'completed' && !state.result) state = null;
-    }
-  } catch { storageAvailable = false; storageWarning.hidden = false; }
-
   function save() {
-    try { localStorage.setItem(key, JSON.stringify(state)); }
-    catch { storageAvailable = false; storageWarning.hidden = false; }
-  }
-
-  function markStory() {
-    try { localStorage.setItem(window.labAccount.storageKey('story:vy-warned'), 'true'); }
-    catch { storageAvailable = false; storageWarning.hidden = false; gameStorageWarning.hidden = false; }
+    checkpoint.save(state);
   }
 
   function navScreen(screen) { state.screen = screen; save(); render(); main.focus({preventScroll:true}); }
@@ -103,11 +73,6 @@
       beat(`${id}-sent`, msg(showChannel ? 'Bạn · Nhóm lớp' : 'Bạn', text, true), true),
       beat(`${id}-reply`, msg(showChannel ? 'Vy · Nhóm lớp' : 'Vy · Mới đây', afterTransfer ? warnTransferReply : warnReply)),
     ];
-  }
-
-  function rememberExchange(topic) {
-    state.chatEvents.push(topic);
-    state.delivered.push(`${topic}-question`, `${topic}-answer`);
   }
 
   function chatBeats() {
@@ -410,7 +375,6 @@
     main.scrollTop = 0;
     if (messages.length) playMessages(messages);
     if (screen === 'group') { const thread = main.querySelector('#m2-group-messages'); if (thread) thread.scrollTop = thread.scrollHeight; }
-    if (!storageAvailable) { if (storageWarning) storageWarning.hidden = false; if (gameStorageWarning) gameStorageWarning.hidden = false; }
   }
 
   function resultView() {
@@ -582,16 +546,14 @@
     if (action === 'warn-group') {
       if (state.transferred) state.warnedAfterTransfer = true;
       else state.groupWarned = true;
-      markStory();
       navScreen(state.transferred ? 'after-transfer' : 'group'); return;
     }
     if (['minh-audio','minh-report','minh-teacher'].includes(action)) {
       if (action === 'minh-report') {
         if (state.transferred) state.warnedAfterTransfer = true;
         else state.groupWarned = true;
-        markStory();
       }
-      if (action === 'minh-teacher') { state.teacherWarned = true; if (state.transferred) state.teacherAfterTransfer = true; markStory(); }
+      if (action === 'minh-teacher') { state.teacherWarned = true; if (state.transferred) state.teacherAfterTransfer = true; }
       if (state.transferred) { navScreen('after-transfer'); return; }
       finish('minh'); return;
     }

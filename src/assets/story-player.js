@@ -1,7 +1,7 @@
 window.mountStoryPlayer = (root, story, options = {}) => {
   const events = new AbortController();
   const { signal } = events;
-  const { inline = false, snapshot = false, saveProgress = true, onExit } = options;
+  const { inline = false, snapshot = false, saveProgress = true, onExit, checkpoint, choiceSignature } = options;
   const exitHref = options.exitHref || 'index.html';
   root.classList.add('sp-player');
   root.classList.toggle('sp-inline', inline);
@@ -28,19 +28,54 @@ window.mountStoryPlayer = (root, story, options = {}) => {
   const images = new Map(story.sections.flatMap(entry => entry.events)
     .filter(event => event.src || event.image).map(event => [event.id, event]));
 
+  function restore(saved) {
+    const current = story.sections[saved?.sectionIndex];
+    if (!saved || saved.revision !== (story.revision ?? null) || !current ||
+        saved.eventIndex > current.events.length || !Object.hasOwn(story.chats, saved.activeChat) ||
+        (saved.phase === 'choice' && current.events[saved.eventIndex]?.type !== 'choice') ||
+        (saved.ending && !Object.hasOwn(story.endings, saved.ending))) return initial();
+    const eventsByChat = new Map();
+    const markers = new Map();
+    for (const entry of story.sections) {
+      if (!eventsByChat.has(entry.chat)) eventsByChat.set(entry.chat, new Map());
+      for (const event of entry.events) eventsByChat.get(entry.chat).set(event.id, event);
+      if (entry.label) markers.set(entry.id + ':marker', entry);
+    }
+    const history = Object.fromEntries(Object.keys(story.chats).map(chat => [chat, (saved.history[chat] || []).flatMap(item => {
+      const original = eventsByChat.get(chat)?.get(item.id);
+      if (original?.type === 'choice') {
+        const option = original.options.find(option => option.id === item.option ||
+          (item.signature !== undefined && choiceSignature(option.label) === item.signature));
+        return option && option.send !== false ? [{
+          id: item.id, option: option.id, type: 'message', sender: story.playerId, text: option.label, time: original.time || '',
+        }] : [];
+      }
+      if (original) return [{ ...original }];
+      const marker = markers.get(story.authored ? item.id.replace(/:\d+$/, '') : item.id);
+      return marker?.chat === chat ? [{ id: item.id, type: 'marker', text: marker.label }] : [];
+    })]));
+    const unlocked = saved.unlocked.filter(id => Object.hasOwn(story.chats, id));
+    if (!unlocked.includes(saved.activeChat)) unlocked.push(saved.activeChat);
+    return { ...saved, history, unlocked, revision: story.revision };
+  }
+
   try {
-    const saved = saveProgress ? JSON.parse(localStorage.getItem(key) || 'null') : null;
-    state = saved && saved.version === 1 && saved.revision === story.revision && Number.isInteger(saved.sectionIndex) && saved.sectionIndex >= 0 && saved.sectionIndex < story.sections.length && story.chats[saved.activeChat] && Array.isArray(saved.unlocked) && saved.history && Array.isArray(saved.completed) ? saved : initial();
-    if (story.authored && saved === state) {
-      for (const item of Object.values(state.history).flat()) {
-        const original = images.get(item.id);
-        if (original?.src) item.src = original.src;
-        if (original?.image) item.image = original.image;
+    if (checkpoint) state = restore(checkpoint.state);
+    else {
+      const saved = saveProgress ? JSON.parse(localStorage.getItem(key) || 'null') : null;
+      state = saved && saved.version === 1 && saved.revision === story.revision && Number.isInteger(saved.sectionIndex) && saved.sectionIndex >= 0 && saved.sectionIndex < story.sections.length && story.chats[saved.activeChat] && Array.isArray(saved.unlocked) && saved.history && Array.isArray(saved.completed) ? saved : initial();
+      if (story.authored && saved === state) {
+        for (const item of Object.values(state.history).flat()) {
+          const original = images.get(item.id);
+          if (original?.src) item.src = original.src;
+          if (original?.image) item.image = original.image;
+        }
       }
     }
   } catch { state = initial(); storageAvailable = false; }
   const save = () => {
     if (!saveProgress) return;
+    if (checkpoint) { checkpoint.save(state); return; }
     try {
       localStorage.setItem(key, JSON.stringify(state, (property, value) =>
         story.authored && ['src', 'image'].includes(property) ? undefined : value));
@@ -246,7 +281,7 @@ window.mountStoryPlayer = (root, story, options = {}) => {
       const option = choice.options.find(item => item.id === control.dataset.option);
       if (!option || (!option.target && !story.endings[option.ending])) return;
       if (option.send !== false) {
-        state.history[section().chat].push({id: choice.id, type: 'message', sender: story.playerId, text: option.label, time: choice.time || ''});
+        state.history[section().chat].push({id: choice.id, option: option.id, type: 'message', sender: story.playerId, text: option.label, time: choice.time || ''});
       }
       markRead(section().chat);
       if (option.target) {
@@ -284,7 +319,11 @@ window.mountStoryPlayer = (root, story, options = {}) => {
   };
 };
 
-(() => {
+(async () => {
   const root = document.querySelector('#story-app');
-  if (root && window.storyScenario) window.mountStoryPlayer(root, window.storyScenario);
+  if (root && window.storyScenario) {
+    const checkpoint = await window.labProgress.open('story');
+    const { choiceSignature } = await window.labProgress.catalog;
+    window.mountStoryPlayer(root, window.storyScenario, { checkpoint, choiceSignature });
+  }
 })();

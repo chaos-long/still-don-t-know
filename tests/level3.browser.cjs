@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const {startLab, signInBrowser} = require('./auth-fixture.cjs');
+const {startLab} = require('./auth-fixture.cjs');
 
 let lab, port, prefix, driver, driverError, profile, sid = '';
 
@@ -92,7 +92,7 @@ async function fresh() {
 }
 
 (async () => {
-  lab = await startLab();
+  lab = await startLab({ mongo: false });
   port = await availablePort();
   prefix = `http://127.0.0.1:${port}`;
   profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-browser-level3-'));
@@ -130,7 +130,6 @@ async function fresh() {
     }
   });
   sid = session.sessionId;
-  await signInBrowser(lab, command);
 
   await test('Màn 3 vẫn có thể mở trực tiếp', async () => {
     await nav('level3.html');

@@ -1,12 +1,15 @@
-(() => {
+(async () => {
   const stage = document.querySelector('#bs-stage');
   const sound = document.querySelector('#bs-sound');
   if (!stage || !sound) return;
 
   const callStory = window.labCall917;
   const firstChapter = stage.dataset.start || 'call';
+  stage.inert = true;
+  const checkpoint = await window.labProgress.open(callStory ? 'call-917' : 'backstage');
+  stage.inert = false;
   const holdDuration = Number(stage.dataset.holdDuration) || 1500;
-  let answered, verified, shared;
+  let { answered = false, verified = false, shared = false } = checkpoint.state || {};
   let chapter = firstChapter;
   let sceneTimer;
   let holdTimer;
@@ -176,12 +179,13 @@
     button.addEventListener('contextmenu', event => event.preventDefault());
   }
 
-  function show(id, focus = true) {
+  function show(id, focus = true, save = true) {
     clearTimeout(sceneTimer);
     clearHold();
     chapter = id;
     stage.dataset.chapter = id;
     stage.replaceChildren(document.querySelector('#bs-' + id).content.cloneNode(true));
+    if (save) checkpoint.save({ scene: id, answered, verified, shared });
 
     if (!callStory && id === 'request') {
       stage.querySelector('#bs-request-context').textContent = answered
@@ -220,5 +224,5 @@
     show(button.dataset.go);
   });
 
-  show(firstChapter, false);
+  show(checkpoint.state?.scene || firstChapter, false, false);
 })();

@@ -11,13 +11,22 @@ test('bảo vệ trang và tài nguyên, đăng ký, đăng nhập và hủy phi
   const lab = await startLab();
   t.after(lab.close);
 
-  for (const path of ['/', '/index.html', '/knowledge.html', '/workspace.html', '/level3.html', '/tao-man-choi.html']) {
+  for (const path of ['/', '/index.html', '/knowledge.html', '/workspace.html', '/level3.html']) {
+    const response = await lab.request(path);
+    assert.equal(response.status, 200, path);
+    assert.match(await response.text(), /Đăng nhập \/ Đăng ký/);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+  }
+  for (const path of ['/tao-man-choi.html', '/creator.html', '/kiem-tra-kien-thuc.html']) {
     const response = await lab.request(path);
     assert.equal(response.status, 302, path);
     assert.equal(response.headers.get('location'), '/login.html', path);
     assert.match(response.headers.get('cache-control'), /no-store/);
   }
-  assert.equal((await lab.request('/assets/story-data.js')).status, 401);
+  assert.equal((await lab.request('/assets/story-data.js')).status, 200);
+  for (const asset of ['quiz.js', 'quiz-bank.js', 'quiz-set-data.js', 'quiz-author.js', 'creator.js']) {
+    assert.equal((await lab.request('/assets/' + asset)).status, 401);
+  }
   assert.equal((await lab.request('/dist/index.html')).status, 404);
   assert.equal((await lab.request('/assets/style.css')).status, 200);
   assert.equal((await lab.request('/register.html')).status, 200);
@@ -122,6 +131,10 @@ test('trang đăng nhập mở được khi chưa cấu hình DB và đăng nh�
   const lab = await startLab({ mongo: false });
   t.after(lab.close);
   assert.equal((await lab.request('/login.html')).status, 200);
+  for (const path of ['/', '/knowledge.html', '/workspace.html', '/call-917.html', '/delivery-call.html', '/backstage.html',
+    '/exercise.html', '/level2.html', '/level3.html', '/story.html', '/losemoneylosein4.html']) {
+    assert.equal((await lab.request(path)).status, 200, path);
+  }
   const failed = await lab.post('login', credentials);
   assert.equal(failed.status, 503);
   assert.equal(failed.headers.get('set-cookie'), null);

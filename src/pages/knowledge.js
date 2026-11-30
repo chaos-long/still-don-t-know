@@ -433,6 +433,11 @@ export default {
       <p class="eyebrow">GÓC KIẾN THỨC · CỤC AN TOÀN THÔNG TIN</p>
       <h1 class="page-heading" id="knowledge-heading">Kỹ năng nhận diện &amp; phòng chống lừa đảo trực tuyến</h1>
       <p class="page-lead">Tổng hợp theo Sổ tay của Cục An toàn thông tin (Bộ Thông tin và Truyền thông), chia rõ theo từng phần kỹ năng để bạn tra cứu nhanh và áp dụng khi thực hành.</p>
+      <div class="learning-actions knowledge-actions">
+        <a class="button button-primary" href="/kiem-tra-kien-thuc.html">Làm trắc nghiệm</a>
+        <a class="button" href="/creator.html">Tạo bộ câu hỏi</a>
+      </div>
+      <p class="knowledge-sign-in">Đăng nhập để làm bài, tạo bộ câu hỏi và xem lại kết quả.</p>
     </section>
 
     <div class="knowledge-shell">
