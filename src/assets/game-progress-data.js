@@ -1,3 +1,5 @@
+import { silentCallCheckpoint } from './silent-call-data.js';
+
 export const call917Game = { id: 'call-917', title: 'Cuộc gọi lúc 9 giờ 17', key: 'game:call-917' };
 export const silentCallGame = { id: 'cuoc-goi-im-lang', title: 'Cuộc gọi trong im lặng', key: 'game:cuoc-goi-im-lang' };
 
@@ -28,7 +30,6 @@ const screens = {
   level2: 'lock chat group contacts call chat-call vy wallet confirm history support after-transfer decline result',
   level3: 'lock chat-scammer chat-khanh profile frame-inspector contacts call-khanh call-lan scammer-call wallet confirm history evidence report blocked result',
   'call-917': 'intro brief call bank transfer authority form sent reflect confirm result debrief advice',
-  'cuoc-goi-im-lang': 'intro incoming student-1 student-2 thought-1 student-3 student-4 thought-2 student-5 transition parent-incoming parent-1 parent-2 parent-thought parent-3 transfer aftermath safe debrief',
   'delivery-call': 'call pressure request verify receipt safe dismissed loss',
   backstage: 'call request reflect confirm result',
 };
@@ -70,10 +71,14 @@ function storyCheckpoint(state) {
 export function normalizeProgress(gameId, state) {
   if (gameId === 'exercise') return picks(state, ['active', 'completed']);
   if (!gameById.has(gameId) || !object(state)) return null;
+  if (gameId === silentCallGame.id) {
+    const scene = silentCallCheckpoint(state.scene);
+    return scene ? { scene } : null;
+  }
   if (gameId === 'story' || gameId === 'losemoneylosein4') return storyCheckpoint(state);
   if (endings[gameId]) {
     if (!screens[gameId].split(' ').includes(state.scene)) return null;
-    return ['delivery-call', 'cuoc-goi-im-lang'].includes(gameId) ? { scene: state.scene } :
+    return gameId === 'delivery-call' ? { scene: state.scene } :
       { scene: state.scene, ...flags(state, 'answered verified shared') };
   }
   if (!screens[gameId].split(' ').includes(state.screen) || !['active', 'completed'].includes(state.status)) return null;

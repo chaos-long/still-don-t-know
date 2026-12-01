@@ -18,7 +18,7 @@ for (const file of publicPages) {
   const { scripts = [], styles = [], assets = [] } = appPages.get(file);
   for (const asset of [...scripts, ...styles, ...assets]) publicAssets.add(asset);
 }
-const assetName = /^[a-z0-9][a-z0-9.-]*\.(css|js|mp3|png|svg)$/;
+const assetName = /^[a-z0-9][a-z0-9.-]*\.(css|js|mp3|png|svg|webp)$/;
 const assetsDirectory = new URL('./src/assets/', import.meta.url);
 const parsedBody = [
   express.json({ limit: '8kb', inflate: false }),

@@ -46,12 +46,16 @@ test('tình huống mới lưu riêng, kiểm soát phiên bản và chỉ lưu 
   response = await request('call-917', { revision: 0, state: { scene: 'form' } });
   assert.equal(response.status, 200);
   response = await request('cuoc-goi-im-lang', { revision: 1, state: { scene: 'parent-2' } });
-  assert.equal((await response.json()).record.revision, 2);
+  const migrated = (await response.json()).record;
+  assert.equal(migrated.revision, 2);
+  assert.equal(migrated.state.scene, 'parent-chat');
   response = await request('cuoc-goi-im-lang', { revision: 1, state: { scene: 'debrief' } });
   assert.equal(response.status, 409);
-  assert.equal((await response.json()).record.state.scene, 'parent-2');
+  assert.equal((await response.json()).record.state.scene, 'parent-chat');
   response = await request('cuoc-goi-im-lang', { revision: 2, state: { scene: 'unknown' } });
   assert.equal(response.status, 400);
+  response = await request('cuoc-goi-im-lang', { revision: 2, state: { scene: 'parent-paid', amount: 123 } });
+  assert.deepEqual((await response.json()).record.state, { scene: 'parent-paid' });
   response = await request('call-917');
   assert.equal((await response.json()).record.state.scene, 'form');
 });

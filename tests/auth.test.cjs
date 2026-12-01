@@ -153,6 +153,11 @@ test('trang đăng nhập mở được khi chưa cấu hình DB và đăng nh�
   assert.equal(audio.status, 206);
   assert.match(audio.headers.get('content-type'), /^audio\/mpeg\b/);
   assert.equal((await audio.arrayBuffer()).byteLength, 128);
+  const score = await lab.request('/assets/silence-score.mp3');
+  assert.match(score.headers.get('content-type'), /^audio\/mpeg\b/);
+  assert.ok((await score.arrayBuffer()).byteLength > 10000);
+  const artwork = await lab.request('/assets/silence-hotel.webp');
+  assert.equal(artwork.headers.get('content-type'), 'image/webp');
   const failed = await lab.post('login', credentials);
   assert.equal(failed.status, 503);
   assert.equal(failed.headers.get('set-cookie'), null);

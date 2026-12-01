@@ -1,18 +1,18 @@
 import { silentCallGame } from '../assets/game-progress-data.js';
+import { silentCallMedia } from '../assets/silent-call-data.js';
 
 export default {
   title: silentCallGame.title,
   description: 'Một cuộc gọi giả danh công an kéo học sinh và gia đình vào cùng một câu chuyện lừa đảo.',
-  styles: ['cuoc-goi-im-lang.css'],
+  styles: ['story-player.css', 'cuoc-goi-im-lang.css'],
   scripts: ['cuoc-goi-im-lang.js'],
-  assets: ['student-1', 'student-2', 'student-3', 'student-4', 'student-5', 'parent-1', 'parent-2', 'parent-3']
-    .map(scene => 'silence-' + scene + '.mp3'),
+  assets: ['silent-call-data.js', 'silent-call-audio.js', 'silent-call-transfer.js', ...silentCallMedia],
   content: `
     <section class="silence-shell" aria-label="Cuộc gọi trong im lặng">
       <div class="silence-phone">
         <header class="silence-top">
           <a class="silence-exit" href="/practice.html">← <span>Thoát</span></a>
-          <span class="silence-brand">LAB AN TOÀN SỐ</span>
+          <span class="silence-brand">MÔ PHỎNG</span>
           <div class="silence-audio" aria-label="Điều khiển âm thanh">
             <button type="button" id="silence-music" aria-pressed="true">Nhạc: Bật</button>
             <button type="button" id="silence-voice" aria-pressed="true">Giọng: Bật</button>

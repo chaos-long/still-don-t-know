@@ -7,6 +7,7 @@ const { join } = require('node:path');
 const { startLab, password } = require('./auth-fixture.cjs');
 
 let lab, driver, driverUrl, session;
+const guestOnly = process.argv.includes('--guest-only');
 const profiles = [];
 const sessions = [];
 const pause = () => new Promise(resolve => setTimeout(resolve, 100));
@@ -50,6 +51,18 @@ async function fill(selector, value) {
 async function click(selector) {
   await js('document.querySelector(arguments[0])?.scrollIntoView({ behavior: "instant", block: "center" })', selector);
   await command('POST', await element(selector) + '/click', {});
+}
+
+async function holdTransfer(duration, pointerType = 'mouse') {
+  const selector = '[data-hold-transfer]';
+  await js('document.querySelector(arguments[0]).scrollIntoView({ block: "center", behavior: "instant" })', selector);
+  const id = (await element(selector)).split('/').at(-1);
+  await command('POST', '/actions', { actions: [{
+    type: 'pointer', id: 'transfer-' + pointerType, parameters: { pointerType }, actions: [
+      { type: 'pointerMove', origin: { 'element-6066-11e4-a52e-4f735466cecf': id }, x: 0, y: 0 },
+      { type: 'pointerDown', button: 0 }, { type: 'pause', duration }, { type: 'pointerUp', button: 0 },
+    ],
+  }] });
 }
 
 async function screenshot(filename) {
@@ -101,7 +114,7 @@ function drafts() {
 }
 
 (async () => {
-  lab = await startLab();
+  lab = await startLab({ mongo: !guestOnly });
   const portFinder = createServer();
   await new Promise(resolve => portFinder.listen(0, '127.0.0.1', resolve));
   const port = portFinder.address().port;
@@ -159,56 +172,155 @@ function drafts() {
     source: `
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined });
       const play = HTMLMediaElement.prototype.play;
+      const AudioEngine = window.AudioContext;
       HTMLMediaElement.prototype.play = function () {
-        window.testNarration = this;
+        if (this.src.endsWith('/silence-score.mp3')) {
+          if (!window.testScore) {
+            const context = new AudioEngine();
+            const analyser = context.createAnalyser();
+            context.createMediaElementSource(this).connect(analyser).connect(context.destination);
+            void context.resume();
+            window.testScoreAnalyser = analyser;
+          }
+          window.testScore = this;
+        } else {
+          window.testNarration = this;
+        }
         return play.call(this);
       };
-      window.AudioContext = class extends window.AudioContext {
-        constructor(...args) {
-          super(...args);
-          window.testAudioContext = this;
-        }
+      window.testRings = 0;
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
+        if (this.frequency.value === 520) window.testRings++;
+        return start.apply(this, args);
+      };
+      window.testPeak = function () {
+        if (!window.testScoreAnalyser) return 0;
+        const samples = new Float32Array(2048);
+        window.testScoreAnalyser.getFloatTimeDomainData(samples);
+        return samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
       };
     `,
   });
+  const silentScene = name => until(() => js('return document.querySelector("#silence-stage").dataset.scene === arguments[0]', name), name);
+  const nextSilent = () => click('#silence-stage [data-action="next"]');
+  const amount = () => js('return Number(document.querySelector(".silence-balance").dataset.amount)');
+  const voicePlaying = () => js('return window.testNarration && !window.testNarration.paused && window.testNarration.currentTime > 0');
   await click('.lab-start');
   await onPage('/cuoc-goi-im-lang.html');
-  await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "intro"'), 'mở câu chuyện mới');
-  await new Promise(resolve => setTimeout(resolve, 500));
+  await silentScene('intro');
+  await until(() => js('return document.querySelector(".silence-art").naturalWidth > 0'), 'ảnh mở đầu');
   await screenshot('simulation-intro-desktop.png');
   await cdp('Emulation.setDeviceMetricsOverride', mobile);
   assert.equal(await documentFits(), true, 'câu chuyện mới ở 320 px');
   await screenshot('simulation-intro-mobile.png');
-  assert.equal(await js('return Boolean(window.testAudioContext || window.testNarration)'), false);
-  await click('#silence-stage [data-action="next"]');
-  await until(() => js('return window.testAudioContext?.state === "running"'), 'nhạc nền chạy sau khi bắt đầu');
-  await click('#silence-stage [data-action="next"]');
-  await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "student-1"'), 'cuộc gọi học sinh');
-  const voicePlaying = () => js('return window.testNarration && !window.testNarration.paused && window.testNarration.currentTime > 0');
-  await until(voicePlaying, 'giọng tiếng Việt dự phòng');
-  await new Promise(resolve => setTimeout(resolve, 500));
-  await screenshot('simulation-call-mobile.png');
+  assert.equal(await js('return Boolean(window.testScore || window.testNarration)'), false);
+  await nextSilent();
+  await until(() => js('return window.testScore?.currentTime > 0 && window.testPeak() > .04'), 'tín hiệu nhạc nền sau khi bắt đầu');
+  await silentScene('incoming');
+  await until(() => js('return window.testRings >= 2'), 'nhạc chuông');
+  assert.equal(await js('return getComputedStyle(document.querySelector(".silence-phone")).animationName'), 'silence-shake');
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  assert.equal(await js('return getComputedStyle(document.querySelector(".silence-scene")).animationName'), 'none');
+  assert.equal(await js('return getComputedStyle(document.querySelector(".silence-phone")).animationName'), 'none');
   await cdp('Emulation.setEmulatedMedia', { features: [] });
+  await nextSilent();
+  await silentScene('student-1');
+  assert.equal(await js('return document.querySelector(".silence-phone").classList.contains("is-ringing")'), false);
+  const ringCount = await js('return window.testRings');
+  await until(voicePlaying, 'giọng tiếng Việt dự phòng');
+  assert.ok(await js('return window.testScore.volume') < .4, 'nhạc nhỏ lại dưới lời thoại');
+  await until(() => js('return document.querySelector(".silence-art").naturalWidth > 0'), 'ảnh người gọi');
+  await screenshot('simulation-call-mobile.png');
+  await nextSilent();
+  await silentScene('student-2');
+  await nextSilent();
+  await silentScene('student-4');
+  assert.equal(await js('return window.testNarration.paused'), true, 'người chơi không nghe giọng của mình');
+  assert.match(await js('return document.querySelector(".silence-caption").textContent'), /cháu có làm gì đâu/i);
+  assert.equal(await js('return window.testRings'), ringCount);
+  await nextSilent();
+  await nextSilent();
+  await silentScene('hotel');
+  await until(() => js('return document.querySelector(".silence-art").naturalWidth > 0'), 'ảnh khách sạn');
+  await screenshot('simulation-hotel-mobile.png');
+  await nextSilent();
+  await silentScene('student-transfer');
+  assert.equal(await amount(), 10_000_000);
+  assert.equal(await documentFits(), true);
+  await holdTransfer(620);
+  const partial = await amount();
+  assert.ok(partial > 0 && partial < 10_000_000);
+  await pause();
+  assert.equal(await amount(), partial, 'thả tay giữ nguyên số dư');
   await navigate('/cuoc-goi-im-lang.html');
-  await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "student-1"'), 'tiếp tục câu chuyện');
+  await silentScene('student-transfer');
+  assert.equal(await amount(), 10_000_000, 'không lưu giao dịch khi chưa hoàn tất');
   assert.equal(await visible('#silence-play-audio'), true);
-  assert.equal(await js('return Boolean(window.testAudioContext || window.testNarration)'), false);
+  assert.equal(await js('return Boolean(window.testScore || window.testNarration)'), false);
   await click('#silence-play-audio');
-  await until(voicePlaying, 'phát lời thoại tại mốc đã lưu');
+  await until(() => js('return window.testScore?.currentTime > 0'), 'phát nhạc tại mốc đã lưu');
+  await screenshot('simulation-transfer-mobile.png');
+  await js('document.querySelector("[data-hold-transfer]").focus()');
+  await command('POST', '/actions', { actions: [{
+    type: 'key', id: 'transfer-key', actions: [
+      { type: 'keyDown', value: ' ' }, { type: 'pause', duration: 720 }, { type: 'keyUp', value: ' ' },
+    ],
+  }] });
+  assert.ok(await amount() < 10_000_000 && await amount() > 0, 'giữ bằng bàn phím');
+  await holdTransfer(2510);
+  await silentScene('student-paid');
+  assert.equal(await amount(), 0);
+  await navigate('/cuoc-goi-im-lang.html');
+  await silentScene('student-paid');
+  assert.equal(await amount(), 0, 'giao dịch đầu được lưu ở số dư 0');
+  await nextSilent();
+  await silentScene('payment-call');
+  await until(voicePlaying, 'lời thoại sau giao dịch đầu');
   await click('#silence-music');
-  assert.equal(await js('return document.querySelector("#silence-music").getAttribute("aria-pressed")'), 'false');
-  assert.equal(await js('return document.querySelector("#silence-voice").getAttribute("aria-pressed")'), 'true');
+  assert.equal(await js('return window.testScore.paused && !window.testNarration.paused'), true);
   await click('#silence-music');
   await click('#silence-voice');
-  assert.equal(await js('return window.testNarration.paused && Boolean(document.querySelector(".silence-caption .silence-copy").textContent)'), true);
-  for (let i = 0; i < 16; i++) await click('#silence-stage [data-action="next"]');
-  assert.equal(await js('return document.querySelector("#silence-stage").dataset.scene'), 'debrief');
+  assert.equal(await js('return window.testNarration.paused && Boolean(document.querySelector(".silence-caption").textContent)'), true);
+  await nextSilent();
+  await silentScene('photo');
+  await nextSilent();
+  await silentScene('student-chat');
+  assert.equal(await visible('.sp-message.mine .silence-attachment'), true);
+  await click('.sp-back');
+  assert.equal(await visible('.sp-inbox .sp-row'), true);
+  await click('.sp-inbox .sp-row');
+  await nextSilent();
+  await silentScene('parent-chat');
+  assert.equal(await visible('.sp-message:not(.mine) .silence-attachment'), true);
+  await click('[data-action="open-photo"]');
+  await settled('.sp-dialog[open] button');
+  await click('.sp-dialog[open] button');
+  await screenshot('simulation-parent-chat-mobile.png');
+  await nextSilent();
+  await silentScene('parent-transfer');
+  assert.equal(await amount(), 450_000_000);
+  await holdTransfer(640, 'touch');
+  const parentPartial = await amount();
+  assert.ok(parentPartial < 450_000_000 && parentPartial > 0);
+  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await click('[data-run-transfer]');
+  await pause();
+  assert.equal(await amount(), parentPartial, 'giảm chuyển động giữ số dư trước khi hoàn tất');
+  await silentScene('parent-paid');
+  await cdp('Emulation.setEmulatedMedia', { features: [] });
+  assert.equal(await amount(), 0);
+  assert.equal(await js('return window.testScore.paused'), true, 'im lặng khi hết tiền');
+  await nextSilent();
+  await silentScene('safe');
+  await nextSilent();
+  await silentScene('aftermath');
+  assert.match(await js('return document.querySelector(".silence-total").textContent'), /460\.000\.000/);
+  await nextSilent();
+  await silentScene('debrief');
   assert.match(await js('return document.querySelector("#silence-stage").textContent'), /không phải lỗi của nạn nhân/i);
   assert.equal(await documentFits(), true, 'phần nhìn lại ở 320 px');
   await navigate('/cuoc-goi-im-lang.html');
-  await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "debrief"'), 'tiếp tục phần nhìn lại');
+  await silentScene('debrief');
   assert.equal(await js('return document.querySelector("#silence-voice").getAttribute("aria-pressed")'), 'false');
   await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: audioProbe });
   await cdp('Emulation.clearDeviceMetricsOverride');
@@ -217,6 +329,10 @@ function drafts() {
   await navigate('/practice.html');
   await until(() => js('return document.querySelector("#practice-progress").textContent === "Đang chơi"'), 'tiến độ khách');
   assert.equal(await js('return document.querySelector("#practice-play").textContent'), 'Tiếp tục');
+  if (guestOnly) {
+    console.log('PASS trình duyệt: cuộc gọi, tín hiệu nhạc, hai giao dịch và mốc lưu khách');
+    return;
+  }
   assert.equal(await lab.db.collection('game_progress').countDocuments(), 0);
   await navigate('/knowledge.html');
   assert.equal(await currentPath(), '/knowledge.html');

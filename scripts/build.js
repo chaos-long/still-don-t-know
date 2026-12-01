@@ -11,6 +11,8 @@ const retiredAssets = [
   'level3.css', 'level3.js', 'level3-data.js', 'level3-deepfake-preview.svg',
   'level3-friendlist.svg', 'level3-story-post.svg', 'story-data.js', 'story-receipt.svg',
   'published-story.js', 'delivery-call.css', 'delivery-call.js',
+  'silence-student-4.mp3', 'silence-student-5.mp3',
+  'silence-parent-1.mp3', 'silence-parent-2.mp3', 'silence-parent-3.mp3',
 ];
 await mkdir('dist/assets', { recursive: true });
 await Promise.all([

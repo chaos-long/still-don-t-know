@@ -2,7 +2,7 @@
 
 Website tiếng Việt giúp học sinh THPT làm quen với an toàn số. Nút Bắt đầu trên trang chủ mở “Cuộc gọi trong im lặng”, một câu chuyện hư cấu về lừa đảo giả danh công an và gia đình bị đe dọa. Tab Thực hành có cả tình huống mới và “Cuộc gọi lúc 9 giờ 17”, mỗi tình huống tiếp tục từ mốc đã lưu riêng.
 
-“Cuộc gọi trong im lặng” có một tuyến truyện cố định, chuyển từ góc nhìn học sinh sang phụ huynh và kết thúc bằng phần giải thích. Khi người chơi bấm **Bắt đầu câu chuyện**, nhạc nền tổng hợp và giọng đọc tiếng Việt được bật theo lựa chọn trên thiết bị. Mỗi mục có nút bật/tắt riêng. Khi mở lại mốc đã lưu, nút **Phát âm thanh** phát cả lời thoại đang hiển thị. Phụ đề luôn hiển thị.
+“Cuộc gọi trong im lặng” chuyển từ góc nhìn học sinh bị lừa ở khách sạn sang người mẹ nhận tin cầu cứu. Hai giao dịch hư cấu có thể phát bằng cách nhấn giữ hoặc chạm một lần. Khi số dư về 0, mốc tiếp tục được lưu. Người chơi có thể bật hoặc tắt nhạc nền và giọng người gọi riêng, dùng **Phát âm thanh** khi mở lại một mốc, và đọc phụ đề ở mọi cảnh có lời thoại.
 
 Giọng đọc ưu tiên giọng tiếng Việt có sẵn trên thiết bị. Các đoạn dự phòng được tổng hợp bằng [Piper và mô hình VAIS 1000](https://huggingface.co/rhasspy/piper-voices/blob/a2a2ad2739cb8a08e4fca97d6d08cd635d8333b7/vi/vi_VN/vais1000/medium/MODEL_CARD), dùng dữ liệu [VAIS 1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Các đoạn của người gọi đã được hạ tông.
 
