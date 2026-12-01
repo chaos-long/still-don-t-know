@@ -14,6 +14,7 @@ export function createSilentCallAudio(stage) {
   let scene;
   let speaking = false;
   let narrationVersion = 0;
+  let voiceDeadline;
 
   const music = new Audio('/assets/' + silentCallScore);
   music.loop = true;
@@ -58,11 +59,25 @@ export function createSilentCallAudio(stage) {
     mix();
   }
 
+  function waitForVoice(waiting) {
+    const button = stage.querySelector('[data-call-continue]');
+    if (!button) return;
+    button.disabled = waiting;
+    button.textContent = waiting ? 'Đang nghe…' : scene.action;
+  }
+
+  function finishVoice() {
+    clearTimeout(voiceDeadline);
+    markSpeaking(false);
+    waitForVoice(false);
+  }
+
   function stopVoice() {
     narrationVersion++;
     speech?.cancel();
+    recording.onerror = null;
     recording.pause();
-    markSpeaking(false);
+    finishVoice();
   }
 
   function speak() {
@@ -70,14 +85,22 @@ export function createSilentCallAudio(stage) {
     if (!canSpeak()) return;
     const version = narrationVersion;
     const isCurrent = () => version === narrationVersion;
+    function unavailable() {
+      if (!isCurrent()) return;
+      status.textContent = 'Chưa phát được giọng đọc. Bạn vẫn có thể đọc phụ đề.';
+      stopVoice();
+    }
+    waitForVoice(true);
+    voiceDeadline = setTimeout(unavailable, 16000);
     const playRecording = async () => {
       if (!isCurrent()) return;
+      recording.onerror = unavailable;
       recording.src = '/assets/' + silentCallVoice(scene);
       try {
         await recording.play();
         if (isCurrent() && !recording.paused) markSpeaking(true);
       } catch {
-        if (isCurrent()) status.textContent = 'Chưa phát được giọng đọc. Bạn vẫn có thể đọc phụ đề.';
+        unavailable();
       }
     };
     const voice = speech?.getVoices().find(item => item.localService && /^vi(?:-|$)/i.test(item.lang));
@@ -91,7 +114,7 @@ export function createSilentCallAudio(stage) {
     line.pitch = .86;
     line.rate = .92;
     line.onstart = () => { if (isCurrent()) markSpeaking(true); };
-    line.onend = () => { if (isCurrent()) markSpeaking(false); };
+    line.onend = () => { if (isCurrent()) finishVoice(); };
     line.onerror = () => {
       if (!isCurrent()) return;
       markSpeaking(false);
@@ -105,7 +128,7 @@ export function createSilentCallAudio(stage) {
   }
 
   recording.addEventListener('ended', () => {
-    if (recording.ended) markSpeaking(false);
+    if (recording.ended) finishVoice();
   });
 
   function tone(frequency, offset, duration, volume) {

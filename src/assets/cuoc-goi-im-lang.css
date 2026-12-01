@@ -38,7 +38,6 @@ body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
   background: #16191f;
   border-bottom: 1px solid #ffffff15;
 }
-.silence-phone:has([data-role="parent"]) .silence-top { background: #302723; }
 .silence-top a { display: inline-flex; align-items: center; gap: 4px; min-height: 42px; font-size: .8rem; text-decoration: none; white-space: nowrap; }
 .silence-brand { font-size: .58rem; font-weight: 800; letter-spacing: .13em; white-space: nowrap; color: var(--silence-muted); }
 .silence-audio { display: flex; gap: 6px; }
@@ -62,6 +61,7 @@ body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
 .silence-home { width: 90px; height: 4px; border-radius: 4px; background: #efe5d88c; align-self: center; flex: none; margin: 8px 0 max(10px, env(safe-area-inset-bottom)); }
 
 .silence-stage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-color: #8b7562 transparent; }
+.silence-stage [hidden] { display: none !important; }
 .silence-loading { padding: 24px; }
 .silence-scene {
   position: relative;
@@ -94,6 +94,7 @@ body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
 }
 .silence-primary { border: 1px solid transparent; background: var(--silence-gold); color: #241a13; }
 .silence-primary:hover { background: #ffdbad; }
+.silence-primary:disabled, .silence-messages .sp-action-tray button:disabled { opacity: .65; cursor: default; }
 .silence-secondary { border: 1px solid #ffffff45; background: #171a217d; color: var(--silence-ink); }
 .silence-secondary:hover { background: #2a2d35; }
 .silence-shell :is(button, a):focus-visible { outline: 3px solid #ffde98; outline-offset: 3px; }
@@ -153,6 +154,7 @@ body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
 .silence-stage[data-transition="answer"] .silence-camera-feed { animation: silence-slide .36s ease-out both; }
 .silence-dialogue { display: grid; gap: 10px; }
 .silence-caption { align-self: start; padding: 11px 14px; border-left: 2px solid #d8c498; border-radius: 0 10px 10px 0; background: #ffffff10; line-height: 1.5; }
+.silence-call-context { padding-inline: 3px; color: var(--silence-muted); font-size: .8rem; }
 .is-reply .silence-caption { border-color: #b6c9e0; background: #c6d8ff25; }
 .silence-wave { display: flex; gap: 4px; align-items: center; height: 22px; padding-left: 3px; }
 .silence-wave i { width: 4px; height: 15px; border-radius: 5px; transform: scaleY(.22); background: #edc595; }
@@ -160,17 +162,44 @@ body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
 .is-speaking .silence-wave i:nth-child(2n) { animation-delay: -.23s; }
 .is-speaking .silence-wave i:nth-child(3n) { animation-delay: -.4s; }
 
-.silence-stage:is([data-kind="hotel"], [data-kind="photo"]) .silence-scene::before { background: linear-gradient(180deg, #16181cbb, #17141328 36%, #16171d 92%); }
+.silence-stage:is([data-kind="hotel"], [data-kind="photo"], [data-kind="thoughts"]) .silence-scene::before { background: linear-gradient(180deg, #16181cbb, #17141328 36%, #16171d 92%); }
 .silence-location time { color: #f2d9ab; font-weight: 700; font-size: .8rem; }
 .silence-hotel-copy, .silence-photo-copy, .silence-reunion-copy { display: grid; gap: 12px; margin-top: auto; }
 .silence-hotel-copy p, .silence-photo-copy p { font-size: .88rem; }
-.silence-missed { display: flex; align-items: center; gap: 12px; width: fit-content; padding: 8px 12px; border: 1px solid #f0c7ad3b; border-radius: 12px; background: #16181ede; }
-.silence-missed span { color: #ffc3a4; font-size: 1.35rem; }
-.silence-missed strong, .silence-missed small { display: block; font-size: .78rem; line-height: 1.5; }
-.silence-missed small { color: var(--silence-muted); }
+.silence-notice-stack { display: grid; align-content: end; gap: 6px; min-height: 208px; margin: 0; padding: 0; list-style: none; }
+.silence-notice-stack .silence-notification { gap: 8px; margin: 0; padding: 8px 9px; position: relative; }
+.silence-notice-stack .silence-notification > div { min-width: 0; }
+.silence-notice-stack p { font-size: .72rem; }
+.silence-notice-stack small { align-self: flex-start; margin-left: auto; font-size: .62rem; color: #75401d; font-weight: 650; white-space: nowrap; }
+.silence-notice-stack .silence-notification > span { width: 30px; height: 30px; }
+.silence-notice-stack li:nth-child(2) > span { background: #e0e5ca; }
+.silence-notice-stack li:nth-child(1) > span { background: #d7e4f3; }
 .silence-camera-mask, .silence-covered { display: grid; place-items: center; border-radius: 10px; color: #e7dfd2; background: repeating-linear-gradient(135deg, #3b3c47 0px 8px, #41424d 8px 16px); }
-.silence-camera-mask { height: min(22dvh, 150px); border: 1px solid #f6e1c164; }
+.silence-camera-mask { height: min(22dvh, 150px); border: 1px solid #f6e1c164; align-content: center; }
 .silence-camera-mask span { font-size: 2.4rem; }
+
+.silence-thought-deck { display: grid; gap: 12px; margin-top: auto; }
+.silence-thought-deck h1 { color: #f6e5ca; font-size: .85rem; letter-spacing: .02em; }
+.silence-thought-card {
+  display: grid;
+  align-items: center;
+  min-height: clamp(150px, 25dvh, 220px);
+  overflow: hidden;
+  padding: clamp(18px, 5vw, 30px);
+  border: 1px solid #f3c88d62;
+  border-radius: 17px;
+  background: #251e1bf2;
+  box-shadow: 0 18px 32px #0b0c116e;
+  touch-action: pan-y pinch-zoom;
+}
+.silence-thought-card:focus-visible { outline: 3px solid #ffde98; outline-offset: 3px; }
+.silence-thought-card p { font-size: clamp(1.17rem, 4.9vw, 1.6rem); line-height: 1.45; font-weight: 600; }
+.silence-thought-position { display: block; margin-bottom: 12px; color: var(--silence-gold); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.silence-thought-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.silence-thought-nav p { text-align: center; color: var(--silence-muted); font-size: .72rem; }
+.silence-thought-nav button { width: 42px; height: 42px; flex: none; border: 1px solid #ffffff55; border-radius: 10px; background: #15171bdd; color: #f6e5ca; font: inherit; cursor: pointer; }
+.silence-thought-nav button[aria-disabled="true"] { opacity: .5; cursor: default; }
+.silence-thought-deck .silence-actions { min-height: 60px; }
 
 .silence-shell:has([data-kind="chat"]) { padding: 0; }
 .silence-shell:has([data-kind="chat"]) .silence-phone { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
@@ -182,15 +211,41 @@ body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
 .silence-messages .sp-inbox-heading h1 { color: #252b2c; font-size: 20px; line-height: 1.1; letter-spacing: normal; }
 .silence-messages .sp-dialog h2 { margin-bottom: 12px; }
 .silence-messages .sp-modal-content p { margin: 14px 0; }
+.silence-missed-call { display: flex; align-items: center; gap: 7px; font-size: .85rem; }
+.silence-missed-call span { color: #a13727; font-weight: 750; }
 .silence-messages .silence-covered { width: min(168px, 100%); height: 70px; font-size: 1.75rem; }
-.silence-messages .silence-attachment { view-transition-name: silence-attachment; display: grid; gap: 6px; justify-items: start; width: min(200px, 100%); padding: 8px; border: 0; border-radius: 12px; background: #fff; color: #404444; text-align: start; font-size: .77rem; font-weight: 650; box-shadow: 0 1px 2px #28231b25; }
+.silence-messages .silence-attachment { display: grid; gap: 6px; justify-items: start; width: min(200px, 100%); padding: 8px; border: 0; border-radius: 12px; background: #fff; color: #404444; text-align: start; font-size: .77rem; font-weight: 650; box-shadow: 0 1px 2px #28231b25; }
 .silence-messages .mine .silence-attachment { background: var(--sp-out); }
 .silence-stage[data-transition="shutter"] .silence-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #141821; animation: silence-shutter .35s ease-out both; }
-.silence-stage[data-transition="message"] .sp-message:not(.mine) { animation: silence-message .34s ease-out both; }
-::view-transition-group(silence-attachment) { animation-duration: .32s; }
+.silence-stage[data-transition="message"] .sp-message.mine { animation: silence-message .34s ease-out both; }
 
 .silence-stage[data-kind="bank"] { background: radial-gradient(ellipse at 90% 0%, #314859, #171d27 66%); }
-.silence-stage[data-kind="bank"][data-role="parent"] { background: radial-gradient(ellipse at 90% 0%, #554034, #252029 64%); }
+.silence-transfer-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 20px;
+  background: #27222c77;
+}
+.silence-transfer-phone {
+  width: min(100%, 392px);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 4.5vw, 24px);
+  border: 1px solid #bca088;
+  border-radius: 23px;
+  background: radial-gradient(ellipse at right top, #564034, #252029 70%);
+  box-shadow: 0 12px 50px #12131abf;
+  scrollbar-color: #8b7562 transparent;
+}
+[data-scene="parent-transfer"] .silence-transfer-phone { animation: silence-slide .32s ease-out both; }
+.silence-transfer-phone .silence-wallet h1 { max-width: none; font-size: clamp(1.25rem, 5.7vw, 1.85rem); letter-spacing: -.045em; }
+.silence-transfer-phone .silence-wallet { gap: 8px; }
+.silence-transfer-phone .silence-actions { padding-top: 10px; }
 .silence-wallet { display: grid; gap: 12px; margin-block: auto; }
 .silence-wallet h1 { max-width: 16ch; font-size: clamp(1.5rem, 6vw, 2.35rem); }
 .silence-ledger { display: grid; gap: 10px; padding: clamp(14px, 4vw, 20px); border: 1px solid #ffffff40; border-radius: 16px; background: #151820c2; box-shadow: 0 16px 24px #0b0d1650; }
@@ -246,10 +301,13 @@ body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
   .silence-brand { font-size: .53rem; letter-spacing: .07em; }
   .silence-audio button { padding-inline: 6px; }
 }
+@media (max-width: 760px) {
+  .silence-transfer-layer { place-items: end center; padding: 80px 12px max(12px, env(safe-area-inset-bottom)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .silence-phone.is-ringing, .silence-notification, .silence-stage[data-transition] .silence-camera-feed,
   .is-speaking .silence-wave i, .silence-stage[data-transition] .silence-scene::after,
-  .silence-stage[data-transition="message"] .sp-message { animation: none; }
+  .silence-stage[data-transition="message"] .sp-message, [data-scene="parent-transfer"] .silence-transfer-phone { animation: none; }
   .silence-stage[data-transition="shutter"] .silence-scene::after { display: none; }
   .silence-digit > span { transition: none; }
 }
