@@ -27,7 +27,7 @@ async function auth(lab, username, register = true) {
   };
 }
 
-test('tiến độ của tám trò chơi thuộc tài khoản, lọc dữ liệu và kiểm soát bản ghi đồng thời', async t => {
+test('tiến độ trò chơi thuộc tài khoản, lọc dữ liệu và kiểm soát bản ghi đồng thời', async t => {
   const lab = await startLab();
   t.after(lab.close);
   for (const path of ['progress', 'progress/exercise', 'quiz/sets', 'quiz/attempts']) {
@@ -41,7 +41,7 @@ test('tiến độ của tám trò chơi thuộc tài khoản, lọc dữ liệu
     history: { default: [{ id: 'event-1', type: 'message', text: 'PRIVATE_TEXT', src: 'PRIVATE_IMAGE' }] },
   };
   const checkpoints = {
-    'call-917': { scene: 'form', text: 'PRIVATE_TEXT' }, 'delivery-call': { scene: 'verify' },
+    'call-917': { scene: 'form', text: 'PRIVATE_TEXT' }, 'cuoc-goi-im-lang': { scene: 'parent-2', text: 'PRIVATE_TEXT' }, 'delivery-call': { scene: 'verify' },
     backstage: { scene: 'result', verified: true }, exercise: 'active',
     level2: { status: 'active', screen: 'chat' }, level3: { status: 'completed', screen: 'result', result: 'safe' },
     story: stories, losemoneylosein4: stories,
@@ -53,13 +53,14 @@ test('tiến độ của tám trò chơi thuộc tài khoản, lọc dữ liệu
     assert.doesNotMatch(JSON.stringify(record), /PRIVATE_TEXT|PRIVATE_IMAGE/);
     assert.deepEqual((await secondDevice.request(path, 200)).record, record);
   }
-  assert.equal((await player.request('progress', 200)).records.length, 8);
-  assert.equal((await lab.db.collection('game_progress').countDocuments()), 8);
+  assert.equal((await player.request('progress', 200)).records.length, 9);
+  assert.equal((await lab.db.collection('game_progress').countDocuments()), 9);
   assert.deepEqual(await another.request('progress', 200), { records: [] });
   const body = { revision: 1, state: 'completed' };
   await player.request('progress/exercise', 403, { method: 'PUT', body, origin: 'https://example.invalid' });
   await another.request('progress/exercise', 409, { method: 'PUT', body, account: player.id });
   await player.request('progress/backstage', 400, { method: 'PUT', body: { revision: 1, state: { scene: 'no-such-scene' } } });
+  await player.request('progress/cuoc-goi-im-lang', 400, { method: 'PUT', body: { revision: 1, state: { scene: 'no-such-scene' } } });
   const put = { method: 'PUT', body };
   // An alternate device may have progressed since this revision was loaded.
   await secondDevice.request('progress/exercise', 200, put);

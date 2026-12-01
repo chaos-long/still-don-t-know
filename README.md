@@ -1,6 +1,8 @@
 # Lab An Toàn Số
 
-Website tiếng Việt giúp học sinh THPT làm quen với an toàn số. Nút Bắt đầu trên trang chủ và thẻ trong tab Thực hành cùng mở mô phỏng “Cuộc gọi lúc 9 giờ 17” tại mốc đã lưu.
+Website tiếng Việt giúp học sinh THPT làm quen với an toàn số. Nút Bắt đầu trên trang chủ mở “Cuộc gọi trong im lặng”, một câu chuyện hư cấu về lừa đảo giả danh công an và gia đình bị đe dọa. Tab Thực hành có cả tình huống mới và “Cuộc gọi lúc 9 giờ 17”, mỗi tình huống tiếp tục từ mốc đã lưu riêng.
+
+“Cuộc gọi trong im lặng” có một tuyến truyện cố định, chuyển từ góc nhìn học sinh sang phụ huynh và kết thúc bằng phần giải thích. Nhạc nền tổng hợp và giọng đọc tiếng Việt của thiết bị đều có nút bật/tắt riêng; phụ đề luôn hiển thị. Giọng đọc có thể không khả dụng nếu thiết bị không có giọng tiếng Việt.
 
 ## Chạy trên máy
 
@@ -54,7 +56,7 @@ Giáo viên có thể lưu bộ câu hỏi vào tài khoản hoặc xuất tệp
 
 ## Tiến độ trò chơi
 
-Tab **Thực hành** hiển thị trạng thái của “Cuộc gọi lúc 9 giờ 17”. Khách lưu tiến độ trên trình duyệt đang dùng. Khi đã đăng nhập, người chơi có thể chọn **Chuyển tiến độ** để đồng bộ bản lưu của khách với tài khoản. Đường dẫn Workspace cũ chuyển đến tab Thực hành.
+Tab **Thực hành** hiển thị trạng thái riêng của hai tình huống. Khách lưu tiến độ trên trình duyệt đang dùng. Khi đã đăng nhập, người chơi có thể chọn **Chuyển tiến độ** cho từng tình huống để đồng bộ bản lưu của khách với tài khoản. Đường dẫn Workspace cũ chuyển đến tab Thực hành.
 
 Tài khoản đồng bộ mốc cảnh, lựa chọn và kết quả của trò chơi. Nội dung chat do người chơi gõ và ảnh đính kèm chỉ dùng trong phiên mô phỏng. Cảnh có bộ hẹn giờ chạy lại từ đầu cảnh khi mở mốc lưu. Khi mất mạng, trình duyệt giữ thay đổi chờ đồng bộ. Nếu hai thiết bị có tiến độ khác nhau, người chơi chọn phiên bản để tiếp tục.
 

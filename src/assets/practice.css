@@ -6,6 +6,7 @@
 
 .practice-intro { margin-bottom: clamp(26px, 4vw, 44px); }
 .practice-intro p { color: #ffffffb8; margin: 10px 0 0; }
+.practice-cards { display: grid; gap: 16px; }
 
 .practice-card, .practice-transfer {
   background: var(--calif-secondary);
@@ -34,7 +35,7 @@
 .practice-status output { color: #fcd48b; font-weight: 700; }
 .practice-page .button { min-height: 44px; padding: 9px 20px; }
 
-.practice-message:not([hidden]), .practice-transfer:not([hidden]) {
+.practice-message:not([hidden]), .practice-transfer-item:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -45,6 +46,8 @@
 .practice-message { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid #ffffff29; }
 .practice-message p { color: #ffffffd9; margin: 0; }
 .practice-transfer { margin-top: 16px; }
+.practice-transfer-item { padding-top: 16px; margin-top: 16px; border-top: 1px solid #ffffff29; }
+.practice-transfer-item h3 { margin: 0; font-size: 1rem; }
 .practice-secondary {
   background: transparent;
   color: var(--calif-white);

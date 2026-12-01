@@ -4,17 +4,18 @@ import practice from './pages/practice.js';
 import knowledge from './pages/knowledge.js';
 import creator from './pages/creator.js';
 import call917 from './pages/call-917.js';
+import silentCall from './pages/cuoc-goi-im-lang.js';
 import quiz from './pages/quiz.js';
 import quizAuthor from './pages/quiz-author.js';
 import { authForm, loginPage, registerPage } from './pages/auth.js';
 
 const navPages = new Map([['index.html', home], ['practice.html', practice], ['knowledge.html', knowledge]]);
 export const appPages = new Map([
-  ...navPages, ['call-917.html', call917], ['creator.html', quizAuthor],
+  ...navPages, ['call-917.html', call917], ['cuoc-goi-im-lang.html', silentCall], ['creator.html', quizAuthor],
   ['tao-man-choi.html', creator], ['kiem-tra-kien-thuc.html', quiz],
 ]);
 export const authPages = new Map([['login.html', loginPage], ['register.html', registerPage]]);
-export const publicPages = new Set([...navPages.keys(), 'call-917.html']);
+export const publicPages = new Set([...navPages.keys(), 'call-917.html', 'cuoc-goi-im-lang.html']);
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const stylesheet = asset => `<link rel="stylesheet" href="/assets/${asset}">`;
@@ -24,7 +25,7 @@ const brand = (href, footer = false) => `<a class="brand${footer ? ' footer-bran
 export function renderPage(file, { session, authChanged, ...form } = {}) {
   const isAuthPage = authPages.has(file);
   const page = isAuthPage ? authPages.get(file) : appPages.get(file);
-  const current = navPages.has(file) ? file : file === 'call-917.html' ? 'practice.html' : 'index.html';
+  const current = navPages.has(file) ? file : ['call-917.html', 'cuoc-goi-im-lang.html'].includes(file) ? 'practice.html' : 'index.html';
   const links = Array.from(navPages, ([href, item]) => `<a href="/${href}"${href === current ? ' aria-current="page"' : ''}>${item.title}</a>`).join('');
   const pageStyles = (page.styles || []).map(stylesheet).join('');
   const pageScripts = (page.scripts || []).map(script).join('');

@@ -1,5 +1,25 @@
-import { call917Game } from '../assets/game-progress-data.js';
+import { call917Game, silentCallGame } from '../assets/game-progress-data.js';
 import call917 from './call-917.js';
+import silentCall from './cuoc-goi-im-lang.js';
+
+const card = (game, page, legacy = false) => `
+  <article class="practice-card" data-game-id="${game.id}" aria-labelledby="${game.id}-title">
+    <div class="practice-card-copy"><h2 id="${game.id}-title">${game.title}</h2><p>${page.description}</p></div>
+    <div class="practice-card-actions">
+      <div class="practice-status"><span>Tiến độ</span><output data-progress ${legacy ? 'id="practice-progress"' : ''}>Chưa bắt đầu</output></div>
+      <a class="button button-primary" href="/${game.id}.html" data-play ${legacy ? 'id="practice-play"' : ''}>Bắt đầu</a>
+    </div>
+    <div class="practice-message" data-sync-panel ${legacy ? 'id="practice-sync-panel"' : ''} hidden>
+      <p role="status" data-sync-status ${legacy ? 'id="practice-sync-status"' : ''}></p>
+      <button class="button practice-secondary" type="button" data-sync ${legacy ? 'id="practice-sync"' : ''}>Thử đồng bộ</button>
+    </div>
+  </article>`;
+
+const transfer = (game, legacy = false) => `
+  <div class="practice-transfer-item" data-transfer-game="${game.id}" hidden>
+    <div><h3>${game.title}</h3><p data-guest-progress ${legacy ? 'id="practice-guest-progress"' : ''}></p></div>
+    <button class="button practice-secondary" type="button" data-transfer ${legacy ? 'id="practice-transfer"' : ''}>Chuyển tiến độ</button>
+  </div>`;
 
 export default {
   title: 'Thực hành',
@@ -8,30 +28,10 @@ export default {
   scripts: ['practice.js'],
   content: `
     <section class="wrap practice-page" aria-labelledby="practice-heading">
-      <div class="practice-intro">
-        <h1 class="page-heading" id="practice-heading">Thực hành</h1>
-        <p>Khám phá các tình huống thực tế</p>
-      </div>
-      <article class="practice-card" data-game-id="${call917Game.id}" aria-labelledby="practice-game-title">
-        <div class="practice-card-copy">
-          <h2 id="practice-game-title">${call917.title}</h2>
-          <p>${call917.description}</p>
-        </div>
-        <div class="practice-card-actions">
-          <div class="practice-status"><span>Tiến độ</span><output id="practice-progress">Chưa bắt đầu</output></div>
-          <a class="button button-primary" href="/${call917Game.id}.html" id="practice-play">Bắt đầu</a>
-        </div>
-        <div class="practice-message" id="practice-sync-panel" hidden>
-          <p role="status" id="practice-sync-status"></p>
-          <button class="button practice-secondary" type="button" id="practice-sync">Thử đồng bộ</button>
-        </div>
-      </article>
+      <div class="practice-intro"><h1 class="page-heading" id="practice-heading">Thực hành</h1><p>Khám phá các tình huống thực tế</p></div>
+      <div class="practice-cards">${card(silentCallGame, silentCall)}${card(call917Game, call917, true)}</div>
       <section class="practice-transfer" id="progress-transfer" aria-labelledby="transfer-title" hidden>
-        <div>
-          <h2 id="transfer-title">Tiến độ của khách</h2>
-          <p id="practice-guest-progress"></p>
-        </div>
-        <button class="button practice-secondary" type="button" id="practice-transfer">Chuyển tiến độ</button>
+        <h2 id="transfer-title">Tiến độ của khách</h2>${transfer(silentCallGame)}${transfer(call917Game, true)}
       </section>
     </section>
   `,

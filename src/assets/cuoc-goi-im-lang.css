@@ -1,0 +1,114 @@
+body:has(.silence-shell) { background: #100e10; }
+body:has(.silence-shell) :is(.site-header, .site-footer) { display: none; }
+body:has(.silence-shell) #main { min-height: 100vh; }
+.silence-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 20%, #45312d 0, #211b1d 34%, #100e10 76%);
+  color: #f6f1e9;
+}
+.silence-phone {
+  width: min(100%, 490px);
+  height: min(880px, calc(100dvh - 48px));
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #766967;
+  border-radius: 32px;
+  background: #1c1b1d;
+  box-shadow: 0 28px 85px #0009, 0 0 0 7px #181617;
+}
+.silence-top { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 18px 20px 8px; flex-wrap: wrap; z-index: 1; }
+.silence-top a, .silence-top button { color: #eee8df; font: inherit; font-size: .74rem; }
+.silence-exit { text-decoration: none; white-space: nowrap; }
+.silence-brand { font-size: .58rem; font-weight: 700; letter-spacing: .15em; color: #c7bcb0; }
+.silence-audio { display: flex; gap: 5px; }
+.silence-audio button { border: 1px solid #ffffff30; border-radius: 999px; background: #ffffff0b; padding: 7px 9px; cursor: pointer; }
+.silence-audio button[aria-pressed="true"] { border-color: #e6b87b; color: #ffdbab; }
+.silence-audio-status { min-height: 0; margin: 0; padding: 0 20px; font-size: .75rem; color: #f1c999; }
+.silence-audio-status:not(:empty) { padding-top: 6px; }
+.silence-stage { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #7a6460 transparent; }
+.silence-scene { min-height: 100%; padding: clamp(28px, 7vh, 60px) 30px 30px; display: flex; flex-direction: column; align-items: flex-start; animation: silence-enter .42s ease both; }
+.silence-stage h1 { margin: 0; max-width: 15ch; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; letter-spacing: -.045em; color: #fff9f0; }
+.silence-stage h1:focus { outline: none; }
+.silence-stage h2 { font-size: 1.13rem; margin: 28px 0 6px; color: #ffe1ba; }
+.silence-eyebrow { color: #e9bd91; font-size: .67rem; font-weight: 750; letter-spacing: .17em; line-height: 1.5; margin: 0 0 20px; }
+.silence-copy { color: #e7dfd5; font-size: 1rem; line-height: 1.7; margin: 20px 0 0; }
+.silence-content-note, .silence-audio-hint, .silence-hint, .silence-source { font-size: .8rem; line-height: 1.6; color: #bcb0a7; }
+.silence-content-note { border-left: 2px solid #bc8a68; padding-left: 14px; margin: 25px 0 0; }
+.silence-audio-hint { margin: 12px 0 0; }
+.silence-intro-mark { font-size: 5rem; line-height: 1; color: #bf886d; margin: 2vh 0 20px; }
+.silence-actions { width: 100%; display: grid; gap: 10px; margin-top: auto; padding-top: 32px; }
+.silence-primary, .silence-secondary { min-height: 54px; border-radius: 12px; font: inherit; font-weight: 750; text-align: center; }
+.silence-primary { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; padding: 14px 19px; background: #edc18f; color: #241914; cursor: pointer; }
+.silence-primary:hover { background: #f7d6ae; }
+.silence-primary span { font-size: 1.25rem; }
+.silence-secondary { display: grid; place-items: center; color: #f7e9d7; border: 1px solid #ffffff40; text-decoration: none; padding: 12px; }
+.silence-shell :is(button, a):focus-visible { outline: 3px solid #ffdd9d; outline-offset: 3px; }
+.silence-home { flex: none; width: 110px; height: 4px; border-radius: 8px; background: #e4d8ca80; align-self: center; margin: 6px 0 10px; }
+
+.silence-stage[data-kind="ring"] .silence-scene { align-items: center; text-align: center; justify-content: center; }
+.silence-stage[data-kind="ring"] h1 { font-size: 2rem; }
+.silence-stage[data-kind="ring"] .silence-actions { margin-top: auto; }
+.silence-ring { margin: auto 0 36px; border-radius: 50%; animation: silence-pulse 2.5s ease-out infinite; }
+.silence-avatar { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; color: #fbe4cd; background: linear-gradient(135deg, #8c6558, #493d40); }
+.silence-avatar span { font-size: 2.4rem; }
+.silence-ring-label { color: #c9beb5; margin: 8px 0 0; }
+
+.silence-stage[data-kind="call"] { background: radial-gradient(ellipse at 50% 5%, #423434 0, transparent 55%); }
+.silence-stage[data-role="PHỤ HUYNH"] { background-color: #252022; }
+.silence-stage[data-kind="call"] .silence-scene { padding-top: 36px; }
+.silence-call-head { display: flex; align-items: center; gap: 14px; width: 100%; }
+.silence-call-head .silence-avatar { width: 52px; height: 52px; flex: none; }
+.silence-call-head .silence-avatar span { font-size: 1.4rem; }
+.silence-call-head p { margin: 0 0 4px; color: #d6b6a3; letter-spacing: .1em; font-size: .58rem; }
+.silence-call-head strong, .silence-call-head [data-clock] { display: block; }
+.silence-call-head strong { font-size: .9rem; }
+.silence-call-head [data-clock] { color: #c3b7ac; font-size: .77rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.silence-wave { align-self: center; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 90px; margin: auto 0; }
+.silence-wave i { display: block; width: 4px; height: 7px; border-radius: 4px; background: #e0ae8a; }
+.is-speaking .silence-wave i { animation: silence-wave .8s ease-in-out infinite alternate; }
+.is-speaking .silence-wave i:nth-child(2n) { animation-delay: -.35s; }
+.is-speaking .silence-wave i:nth-child(3n) { animation-delay: -.6s; }
+.silence-caption { width: 100%; border-top: 1px solid #ffffff25; padding-top: 22px; }
+.silence-caption h1 { font-size: 1.3rem; line-height: 1.25; letter-spacing: -.02em; }
+.silence-speaker { color: #e6b995; font-size: .78rem; font-weight: 700; margin: 18px 0 0; }
+.silence-caption .silence-copy { font-size: 1.08rem; margin-top: 8px; }
+.silence-stage[data-kind="call"] .silence-actions { margin-top: 0; }
+
+.silence-stage[data-kind="thought"] { background: linear-gradient(155deg, #49403c, #262123); }
+.silence-thought-mark { color: #e8b894; font-family: Georgia, serif; font-size: 7rem; line-height: .7; margin: auto 0 25px; }
+.silence-thought { border-left: 2px solid #c69572; padding-left: 18px; }
+.silence-thought .silence-copy { font-style: italic; }
+.silence-stage[data-kind="thought"] .silence-hint { margin-top: 24px; }
+.silence-rule { margin: auto 0 35px; width: 52px; height: 3px; background: #d29d7a; }
+.silence-receipt { width: 100%; margin-top: 28px; padding: 23px; display: grid; gap: 8px; border: 1px solid #b6837180; border-radius: 14px; background: #342b2b; }
+.silence-receipt span { font-size: .72rem; letter-spacing: .05em; color: #cfc0b3; }
+.silence-receipt strong { font-size: 1.8rem; color: #ffe0bf; }
+.silence-stage[data-kind="debrief"] .silence-scene { padding-top: 38px; }
+.silence-stage[data-kind="debrief"] h1 { font-size: 2.3rem; }
+.silence-lessons { margin: 20px 0 0; padding-left: 22px; color: #e7dfd5; line-height: 1.65; }
+.silence-lessons li { padding-left: 3px; margin-bottom: 14px; }
+.silence-lessons strong { color: #ffdfb7; }
+.silence-reassure { border-left: 2px solid #dcaf84; padding-left: 14px; color: #f5ddc6; line-height: 1.6; }
+.silence-source a { color: #f4c99e; }
+@keyframes silence-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes silence-pulse { 0% { box-shadow: 0 0 0 0 #d6a68b55; } 75%, 100% { box-shadow: 0 0 0 28px #d6a68b00; } }
+@keyframes silence-wave { from { height: 7px; } to { height: 40px; } }
+@media (max-width: 600px) {
+  .silence-shell { display: block; padding: 0; }
+  .silence-phone { width: 100%; height: 100vh; height: 100dvh; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .silence-top { padding-top: max(16px, env(safe-area-inset-top)); }
+  .silence-home { margin-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px) {
+  .silence-brand { display: none; }
+  .silence-scene { padding-inline: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .silence-scene, .silence-ring, .is-speaking .silence-wave i { animation: none; }
+}

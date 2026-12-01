@@ -225,14 +225,18 @@
   window.labProgress = Object.freeze({ open });
 
   const transferLink = document.getElementById('home-guest-transfer');
-  if (account && transferLink) void catalog.then(({ call917Game, normalizeProgress }) => {
-    const { id, key } = call917Game;
-    const storage = storageKey('progress:' + id);
-    const guest = normalizeProgress(id, read(guestKey(call917Game)));
-    transferLink.hidden = !guest || sameState(guest, read(storage + ':transferred'));
-    if (keys(storage + ':outbox:').length ||
-        (!read(storage + ':legacy-handled') && read(storageKey(key)))) {
-      void open(id, { forGame: false });
+  if (account && transferLink) void catalog.then(({ call917Game, silentCallGame, normalizeProgress }) => {
+    let transferable = false;
+    for (const game of [silentCallGame, call917Game]) {
+      const { id, key } = game;
+      const storage = storageKey('progress:' + id);
+      const guest = normalizeProgress(id, read(guestKey(game)));
+      if (guest && !sameState(guest, read(storage + ':transferred'))) transferable = true;
+      if (keys(storage + ':outbox:').length ||
+          (!read(storage + ':legacy-handled') && read(storageKey(key)))) {
+        void open(id, { forGame: false });
+      }
     }
+    transferLink.hidden = !transferable;
   });
 })();
