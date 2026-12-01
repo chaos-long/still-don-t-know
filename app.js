@@ -1,6 +1,7 @@
 import express from 'express';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { MongoError } from 'mongodb';
 import { appPages, authPages, publicPages, renderPage } from './src/site.js';
 import { AuthError, createAuth, sessionDuration } from './src/server/auth.js';
@@ -14,10 +15,11 @@ const publicAssets = new Set([
   'learning-api.js', 'game-progress.js', 'game-progress-data.js',
 ]);
 for (const file of publicPages) {
-  const { scripts = [], styles = [] } = appPages.get(file);
-  for (const asset of [...scripts, ...styles]) publicAssets.add(asset);
+  const { scripts = [], styles = [], assets = [] } = appPages.get(file);
+  for (const asset of [...scripts, ...styles, ...assets]) publicAssets.add(asset);
 }
-const assetName = /^[a-z0-9][a-z0-9.-]*\.(css|js|png|svg)$/;
+const assetName = /^[a-z0-9][a-z0-9.-]*\.(css|js|mp3|png|svg)$/;
+const assetsDirectory = new URL('./src/assets/', import.meta.url);
 const parsedBody = [
   express.json({ limit: '8kb', inflate: false }),
   express.urlencoded({ limit: '8kb', parameterLimit: 4, extended: false, inflate: false }),
@@ -135,8 +137,15 @@ export function createApp({
     if (!publicAssets.has(name) && !await auth.session(token(req))) {
       throw new AuthError(401, 'not_signed_in', 'Bạn cần đăng nhập.');
     }
+    const asset = new URL(name, assetsDirectory);
+    if (name.endsWith('.mp3')) {
+      return res.sendFile(fileURLToPath(asset), error => {
+        if (error?.code === 'ENOENT') next();
+        else if (error) next(error);
+      });
+    }
     try {
-      const contents = await readFile(new URL('./src/assets/' + name, import.meta.url));
+      const contents = await readFile(asset);
       res.type(extname(name)).send(contents);
     } catch (error) {
       if (error.code === 'ENOENT') return next();

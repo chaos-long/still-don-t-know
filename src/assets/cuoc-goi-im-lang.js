@@ -2,6 +2,7 @@
   const stage = document.querySelector('#silence-stage');
   const musicButton = document.querySelector('#silence-music');
   const voiceButton = document.querySelector('#silence-voice');
+  const playAudioButton = document.querySelector('#silence-play-audio');
   const audioStatus = document.querySelector('#silence-audio-status');
   if (!stage) return;
 
@@ -30,14 +31,31 @@
   const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   const checkpoint = await window.labProgress.open('cuoc-goi-im-lang');
   let index = Math.max(0, scenes.findIndex(scene => scene.id === checkpoint.state?.scene));
-  let musicOn = false;
-  let voiceOn = false;
+  const { read, write } = window.labLearning;
+  const preferencesKey = 'lab-an-toan-so:cuoc-goi-im-lang:audio';
+  const preferences = read(preferencesKey);
+  let musicOn = preferences?.music !== false;
+  let voiceOn = preferences?.voice !== false;
+  let audioStarted = false;
   let audio, bus, musicTimer, clockTimer;
   let callStarted = Date.now();
   let callRole = '';
-  let speechVersion = 0;
+  let narrationVersion = 0;
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   const speech = window.speechSynthesis;
+  const recording = new Audio();
+  musicButton.disabled = !AudioEngine;
+
+  function updateAudioControls() {
+    for (const [button, name, enabled] of [
+      [musicButton, 'Nhạc', Boolean(AudioEngine && musicOn)],
+      [voiceButton, 'Giọng', voiceOn],
+    ]) {
+      button.textContent = name + (enabled ? ': Bật' : ': Tắt');
+      button.setAttribute('aria-pressed', String(enabled));
+    }
+    playAudioButton.hidden = audioStarted || index === 0 || !(voiceOn || (AudioEngine && musicOn));
+  }
 
   function note(frequency, delay, duration, volume, wave = 'sine') {
     const start = audio.currentTime + delay;
@@ -54,67 +72,120 @@
   }
 
   function syncMusic() {
-    clearInterval(musicTimer);
     if (!audio) return;
-    const audible = musicOn && !document.hidden && scenes[index].id !== 'intro';
-    bus.gain.setTargetAtTime(audible ? .65 : 0, audio.currentTime, .08);
-    if (!audible || audio.state !== 'running') return;
+    const audible = audioStarted && musicOn && !document.hidden && index !== 0 && audio.state === 'running';
+    const quiet = ['debrief', 'safe'].includes(scenes[index].id);
+    bus.gain.setTargetAtTime(audible ? (quiet ? .26 : .75) : 0, audio.currentTime, .08);
+    if (!audible) {
+      clearInterval(musicTimer);
+      musicTimer = undefined;
+      return;
+    }
+    if (musicTimer !== undefined) return;
     const cue = () => {
-      const quiet = ['debrief', 'safe'].includes(scenes[index].id);
-      note(55, 0, 3.8, quiet ? .018 : .04);
-      note(82.41, 0, 3.6, quiet ? .01 : .022);
-      [110, 130.81, 123.47, 98].forEach((frequency, i) => note(frequency, i * .85, 1.2, quiet ? .007 : .018, 'triangle'));
+      note(98, 0, 3.8, .065);
+      note(146.83, 0, 3.6, .035);
+      [196, 233.08, 220, 174.61].forEach((frequency, i) => note(frequency, i * .85, 1.2, .04, 'triangle'));
     };
     cue();
     musicTimer = setInterval(cue, 4000);
   }
 
-  function speak(scene) {
-    speechVersion += 1;
-    const version = speechVersion;
+  function stopNarration() {
+    narrationVersion += 1;
     speech?.cancel();
+    recording.pause();
     stage.classList.remove('is-speaking');
-    if (!voiceOn || scene.type !== 'call' || !speech || document.hidden) return;
-    const voice = speech.getVoices().find(item => /^vi(?:-|$)/i.test(item.lang));
-    if (!voice) {
-      audioStatus.textContent = 'Thiết bị chưa có giọng tiếng Việt. Phụ đề vẫn hiển thị đầy đủ.';
-      return;
-    }
+  }
+
+  function speak(scene) {
+    stopNarration();
+    if (!audioStarted || !voiceOn || scene.type !== 'call' || document.hidden) return;
+    const version = narrationVersion;
+    const stillCurrent = () => version === narrationVersion;
+    const playRecording = async () => {
+      if (!stillCurrent()) return;
+      recording.src = '/assets/silence-' + scene.id + '.mp3';
+      try {
+        await recording.play();
+        if (stillCurrent() && !recording.paused) stage.classList.add('is-speaking');
+      } catch {
+        if (stillCurrent()) audioStatus.textContent = 'Chưa phát được giọng đọc. Phụ đề vẫn hiển thị đầy đủ.';
+      }
+    };
+    const voice = speech?.getVoices().find(item => item.localService && /^vi(?:-|$)/i.test(item.lang));
+    if (!voice || !window.SpeechSynthesisUtterance) return void playRecording();
     const utterance = new SpeechSynthesisUtterance(scene.text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
     utterance.rate = .92;
     utterance.pitch = scene.speaker.includes('công an') ? .86 : 1;
-    utterance.onstart = () => { if (version === speechVersion) stage.classList.add('is-speaking'); };
-    utterance.onend = utterance.onerror = () => { if (version === speechVersion) stage.classList.remove('is-speaking'); };
-    speech.speak(utterance);
+    utterance.onstart = () => { if (stillCurrent()) stage.classList.add('is-speaking'); };
+    utterance.onend = () => { if (stillCurrent()) stage.classList.remove('is-speaking'); };
+    utterance.onerror = () => {
+      if (stillCurrent()) {
+        stage.classList.remove('is-speaking');
+        void playRecording();
+      }
+    };
+    try {
+      speech.speak(utterance);
+    } catch {
+      void playRecording();
+    }
+  }
+  recording.addEventListener('ended', () => {
+    if (recording.ended) stage.classList.remove('is-speaking');
+  });
+
+  async function startMusic() {
+    if (!AudioEngine || !audioStarted || !musicOn || index === 0) {
+      syncMusic();
+      return;
+    }
+    try {
+      if (!audio) {
+        audio = new AudioEngine();
+        bus = audio.createGain();
+        bus.gain.value = 0;
+        bus.connect(audio.destination);
+      }
+      if (audio.state !== 'running') await audio.resume();
+      syncMusic();
+    } catch {
+      if (musicOn) audioStatus.textContent = 'Chưa phát được nhạc nền. Bạn có thể bật lại nhạc ở phía trên.';
+    }
   }
 
-  musicButton.addEventListener('click', async () => {
-    if (!AudioEngine) { audioStatus.textContent = 'Thiết bị không hỗ trợ nhạc nền.'; return; }
-    if (musicOn) {
-      musicOn = false;
-    } else {
-      try {
-        if (!audio) { audio = new AudioEngine(); bus = audio.createGain(); bus.gain.value = 0; bus.connect(audio.destination); }
-        await audio.resume();
-        musicOn = true;
-        audioStatus.textContent = index === 0 ? 'Nhạc sẽ bắt đầu khi bạn vào câu chuyện.' : '';
-      } catch { audioStatus.textContent = 'Không thể bật nhạc trên thiết bị này.'; }
-    }
-    musicButton.textContent = 'Nhạc: ' + (musicOn ? 'Bật' : 'Tắt');
-    musicButton.setAttribute('aria-pressed', String(musicOn));
-    syncMusic();
+  function beginAudio() {
+    audioStarted = true;
+    audioStatus.textContent = '';
+    updateAudioControls();
+    void startMusic();
+  }
+
+  function saveAudioPreferences() {
+    write(preferencesKey, { music: musicOn, voice: voiceOn });
+    audioStatus.textContent = '';
+    updateAudioControls();
+  }
+
+  musicButton.addEventListener('click', () => {
+    musicOn = !musicOn;
+    saveAudioPreferences();
+    void startMusic();
   });
 
   voiceButton.addEventListener('click', () => {
-    if (!speech || !window.SpeechSynthesisUtterance) { audioStatus.textContent = 'Thiết bị không hỗ trợ giọng đọc. Phụ đề vẫn hiển thị đầy đủ.'; return; }
     voiceOn = !voiceOn;
-    voiceButton.textContent = 'Giọng: ' + (voiceOn ? 'Bật' : 'Tắt');
-    voiceButton.setAttribute('aria-pressed', String(voiceOn));
-    audioStatus.textContent = voiceOn && !speech.getVoices().some(item => /^vi(?:-|$)/i.test(item.lang)) ?
-      'Thiết bị chưa có giọng tiếng Việt. Phụ đề vẫn hiển thị đầy đủ.' : '';
+    saveAudioPreferences();
     speak(scenes[index]);
+  });
+
+  playAudioButton.addEventListener('click', () => {
+    beginAudio();
+    speak(scenes[index]);
+    stage.querySelector('h1')?.focus({ preventScroll: true });
   });
 
   const avatar = '<div class="silence-avatar" aria-hidden="true"><span>☎</span></div>';
@@ -148,7 +219,7 @@
     if (['call', 'ring'].includes(scene.type) && role !== callRole) { callRole = role; callStarted = Date.now(); }
     let content;
     if (scene.type === 'intro') {
-      content = `${label(scene)}<div class="silence-intro-mark" aria-hidden="true">◌</div>${title(scene)}${copy(scene)}<p class="silence-content-note">Câu chuyện hư cấu có nội dung gây lo lắng về lừa đảo và gia đình. Bạn có thể thoát bất cứ lúc nào. Không có cuộc gọi hay giao dịch thật.</p><p class="silence-audio-hint">Bật nhạc hoặc giọng đọc ở phía trên nếu bạn muốn. Phụ đề luôn hiển thị.</p>${next(scene)}`;
+      content = `${label(scene)}<div class="silence-intro-mark" aria-hidden="true">◌</div>${title(scene)}${copy(scene)}<p class="silence-content-note">Câu chuyện hư cấu có nội dung gây lo lắng về lừa đảo và gia đình. Bạn có thể thoát bất cứ lúc nào. Không có cuộc gọi hay giao dịch thật.</p><p class="silence-audio-hint">Nhạc và giọng đọc phát khi bạn bắt đầu. Bạn có thể tắt từng mục ở phía trên. Phụ đề luôn hiển thị.</p>${next(scene)}`;
     } else if (scene.type === 'ring') {
       content = `${label(scene)}<div class="silence-ring">${avatar}</div>${title(scene)}<p class="silence-ring-label">${escape(scene.text)}</p>${next(scene)}`;
     } else if (scene.type === 'call') {
@@ -168,6 +239,7 @@
     stage.innerHTML = `<div class="silence-scene">${content}</div>`;
     stage.setAttribute('aria-busy', 'false');
     stage.scrollTop = 0;
+    updateAudioControls();
     if (save) checkpoint.save({ scene: scene.id });
     if (focus) stage.querySelector('h1')?.focus({ preventScroll: true });
     if (scene.type === 'call') {
@@ -185,14 +257,29 @@
 
   stage.addEventListener('click', event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
-    if (action === 'next' && index < scenes.length - 1) { index += 1; render(); }
-    if (action === 'restart') { index = 0; callRole = ''; render(); }
+    if (action === 'next' && index < scenes.length - 1) {
+      index += 1;
+      if (!audioStarted) beginAudio();
+      render();
+    }
+    if (action === 'restart') {
+      index = 0;
+      callRole = '';
+      audioStarted = false;
+      audioStatus.textContent = '';
+      render();
+    }
   });
   document.addEventListener('visibilitychange', () => {
     syncMusic();
-    if (document.hidden) { speechVersion += 1; speech?.cancel(); stage.classList.remove('is-speaking'); }
+    if (document.hidden) stopNarration();
   });
-  window.addEventListener('pagehide', () => { clearInterval(musicTimer); clearInterval(clockTimer); speechVersion += 1; speech?.cancel(); if (bus) bus.gain.value = 0; });
+  window.addEventListener('pagehide', () => {
+    audioStarted = false;
+    syncMusic();
+    clearInterval(clockTimer);
+    stopNarration();
+  });
   window.addEventListener('pageshow', event => { if (event.persisted) { render(false, false); } });
   render(false, false);
 })();

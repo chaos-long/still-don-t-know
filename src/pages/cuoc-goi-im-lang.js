@@ -5,6 +5,8 @@ export default {
   description: 'Một cuộc gọi giả danh công an kéo học sinh và gia đình vào cùng một câu chuyện lừa đảo.',
   styles: ['cuoc-goi-im-lang.css'],
   scripts: ['cuoc-goi-im-lang.js'],
+  assets: ['student-1', 'student-2', 'student-3', 'student-4', 'student-5', 'parent-1', 'parent-2', 'parent-3']
+    .map(scene => 'silence-' + scene + '.mp3'),
   content: `
     <section class="silence-shell" aria-label="Cuộc gọi trong im lặng">
       <div class="silence-phone">
@@ -12,10 +14,11 @@ export default {
           <a class="silence-exit" href="/practice.html">← <span>Thoát</span></a>
           <span class="silence-brand">LAB AN TOÀN SỐ</span>
           <div class="silence-audio" aria-label="Điều khiển âm thanh">
-            <button type="button" id="silence-music" aria-pressed="false">Nhạc: Tắt</button>
-            <button type="button" id="silence-voice" aria-pressed="false">Giọng: Tắt</button>
+            <button type="button" id="silence-music" aria-pressed="true">Nhạc: Bật</button>
+            <button type="button" id="silence-voice" aria-pressed="true">Giọng: Bật</button>
           </div>
         </header>
+        <button type="button" id="silence-play-audio" hidden>Phát âm thanh</button>
         <p id="silence-audio-status" class="silence-audio-status" role="status"></p>
         <div id="silence-stage" class="silence-stage" aria-busy="true">
           <div class="silence-loading"><h1>Cuộc gọi trong im lặng</h1><p>Đang chuẩn bị câu chuyện…</p><noscript>Bật JavaScript để trải nghiệm tình huống này.</noscript></div>

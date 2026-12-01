@@ -149,6 +149,10 @@ test('trang đăng nhập mở được khi chưa cấu hình DB và đăng nh�
   for (const path of ['/', '/knowledge.html', '/practice.html', '/call-917.html', '/cuoc-goi-im-lang.html']) {
     assert.equal((await lab.request(path)).status, 200, path);
   }
+  const audio = await lab.request('/assets/silence-student-1.mp3', { headers: { Range: 'bytes=0-127' } });
+  assert.equal(audio.status, 206);
+  assert.match(audio.headers.get('content-type'), /^audio\/mpeg\b/);
+  assert.equal((await audio.arrayBuffer()).byteLength, 128);
   const failed = await lab.post('login', credentials);
   assert.equal(failed.status, 503);
   assert.equal(failed.headers.get('set-cookie'), null);

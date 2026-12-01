@@ -155,6 +155,22 @@ function drafts() {
   await click('#bs-stage [data-go="brief"]');
   await scene('call');
   await navigate('/');
+  const { identifier: audioProbe } = await cdp('Page.addScriptToEvaluateOnNewDocument', {
+    source: `
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined });
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        window.testNarration = this;
+        return play.call(this);
+      };
+      window.AudioContext = class extends window.AudioContext {
+        constructor(...args) {
+          super(...args);
+          window.testAudioContext = this;
+        }
+      };
+    `,
+  });
   await click('.lab-start');
   await onPage('/cuoc-goi-im-lang.html');
   await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "intro"'), 'mở câu chuyện mới');
@@ -163,9 +179,13 @@ function drafts() {
   await cdp('Emulation.setDeviceMetricsOverride', mobile);
   assert.equal(await documentFits(), true, 'câu chuyện mới ở 320 px');
   await screenshot('simulation-intro-mobile.png');
+  assert.equal(await js('return Boolean(window.testAudioContext || window.testNarration)'), false);
   await click('#silence-stage [data-action="next"]');
+  await until(() => js('return window.testAudioContext?.state === "running"'), 'nhạc nền chạy sau khi bắt đầu');
   await click('#silence-stage [data-action="next"]');
   await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "student-1"'), 'cuộc gọi học sinh');
+  const voicePlaying = () => js('return window.testNarration && !window.testNarration.paused && window.testNarration.currentTime > 0');
+  await until(voicePlaying, 'giọng tiếng Việt dự phòng');
   await new Promise(resolve => setTimeout(resolve, 500));
   await screenshot('simulation-call-mobile.png');
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -173,18 +193,24 @@ function drafts() {
   await cdp('Emulation.setEmulatedMedia', { features: [] });
   await navigate('/cuoc-goi-im-lang.html');
   await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "student-1"'), 'tiếp tục câu chuyện');
+  assert.equal(await visible('#silence-play-audio'), true);
+  assert.equal(await js('return Boolean(window.testAudioContext || window.testNarration)'), false);
+  await click('#silence-play-audio');
+  await until(voicePlaying, 'phát lời thoại tại mốc đã lưu');
   await click('#silence-music');
-  assert.equal(await js('return document.querySelector("#silence-music").getAttribute("aria-pressed")'), 'true');
+  assert.equal(await js('return document.querySelector("#silence-music").getAttribute("aria-pressed")'), 'false');
+  assert.equal(await js('return document.querySelector("#silence-voice").getAttribute("aria-pressed")'), 'true');
   await click('#silence-music');
   await click('#silence-voice');
-  assert.equal(await js('return Boolean(document.querySelector(".silence-caption .silence-copy").textContent)'), true);
-  await click('#silence-voice');
+  assert.equal(await js('return window.testNarration.paused && Boolean(document.querySelector(".silence-caption .silence-copy").textContent)'), true);
   for (let i = 0; i < 16; i++) await click('#silence-stage [data-action="next"]');
   assert.equal(await js('return document.querySelector("#silence-stage").dataset.scene'), 'debrief');
   assert.match(await js('return document.querySelector("#silence-stage").textContent'), /không phải lỗi của nạn nhân/i);
   assert.equal(await documentFits(), true, 'phần nhìn lại ở 320 px');
   await navigate('/cuoc-goi-im-lang.html');
   await until(() => js('return document.querySelector("#silence-stage").dataset.scene === "debrief"'), 'tiếp tục phần nhìn lại');
+  assert.equal(await js('return document.querySelector("#silence-voice").getAttribute("aria-pressed")'), 'false');
+  await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: audioProbe });
   await cdp('Emulation.clearDeviceMetricsOverride');
   await navigate('/call-917.html');
   await scene('call');
