@@ -6,12 +6,16 @@ const { startLab, password } = require('./auth-fixture.cjs');
 const credentials = { username: 'Student_01', password };
 const wrongPassword = 'Mat khau kiem thu khong dung';
 const cookieValue = response => response.headers.get('set-cookie').split(';')[0];
+const removedExercises = [
+  '/exercise.html', '/level2.html', '/level3.html', '/story.html',
+  '/losemoneylosein4.html', '/delivery-call.html', '/backstage.html',
+];
 
 test('bảo vệ trang và tài nguyên, đăng ký, đăng nhập và hủy phiên bằng MongoDB', async t => {
   const lab = await startLab();
   t.after(lab.close);
 
-  for (const path of ['/', '/index.html', '/knowledge.html', '/workspace.html', '/level3.html']) {
+  for (const path of ['/', '/index.html', '/practice.html', '/knowledge.html', '/call-917.html']) {
     const response = await lab.request(path);
     assert.equal(response.status, 200, path);
     assert.match(await response.text(), /Đăng nhập \/ Đăng ký/);
@@ -23,8 +27,16 @@ test('bảo vệ trang và tài nguyên, đăng ký, đăng nhập và hủy phi
     assert.equal(response.headers.get('location'), '/login.html', path);
     assert.match(response.headers.get('cache-control'), /no-store/);
   }
-  assert.equal((await lab.request('/assets/story-data.js')).status, 200);
-  for (const asset of ['quiz.js', 'quiz-bank.js', 'quiz-set-data.js', 'quiz-author.js', 'creator.js']) {
+  const workspace = await lab.request('/workspace.html');
+  assert.equal(workspace.status, 308);
+  assert.equal(workspace.headers.get('location'), '/practice.html');
+  for (const path of removedExercises) {
+    assert.equal((await lab.request(path)).status, 404, path);
+  }
+  for (const asset of ['practice.css', 'practice.js', 'call-917.js', 'backstage.js']) {
+    assert.equal((await lab.request('/assets/' + asset)).status, 200, asset);
+  }
+  for (const asset of ['quiz.js', 'quiz-bank.js', 'quiz-set-data.js', 'quiz-author.js', 'creator.js', 'story-player.js']) {
     assert.equal((await lab.request('/assets/' + asset)).status, 401);
   }
   assert.equal((await lab.request('/dist/index.html')).status, 404);
@@ -78,7 +90,10 @@ test('bảo vệ trang và tài nguyên, đăng ký, đăng nhập và hủy phi
   const home = await lab.request('/', { headers });
   assert.equal(home.status, 200);
   assert.match(await home.text(), /<button[^>]+>Đăng xuất<\/button>/);
-  assert.equal((await lab.request('/assets/story-data.js', { headers })).status, 200);
+  assert.equal((await lab.request('/assets/story-player.js', { headers })).status, 200);
+  for (const path of removedExercises) {
+    assert.equal((await lab.request(path, { headers })).status, 404, path);
+  }
 
   assert.equal((await lab.request('/api/auth/logout', { headers })).status, 404);
   assert.equal((await lab.post('logout', {}, { ...headers, Origin: 'https://example.invalid' })).status, 403);
@@ -131,8 +146,7 @@ test('trang đăng nhập mở được khi chưa cấu hình DB và đăng nh�
   const lab = await startLab({ mongo: false });
   t.after(lab.close);
   assert.equal((await lab.request('/login.html')).status, 200);
-  for (const path of ['/', '/knowledge.html', '/workspace.html', '/call-917.html', '/delivery-call.html', '/backstage.html',
-    '/exercise.html', '/level2.html', '/level3.html', '/story.html', '/losemoneylosein4.html']) {
+  for (const path of ['/', '/knowledge.html', '/practice.html', '/call-917.html']) {
     assert.equal((await lab.request(path)).status, 200, path);
   }
   const failed = await lab.post('login', credentials);

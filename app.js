@@ -11,8 +11,7 @@ import { createMongoStore, DatabaseUnavailable } from './src/server/mongo.js';
 
 const publicAssets = new Set([
   'style.css', 'auth.css', 'session.js', 'logo.png', 'favicon.png', 'menu.js', 'learning.css',
-  'learning-api.js', 'game-progress.js', 'game-progress-data.js', 'story-receipt.svg',
-  'level3-deepfake-preview.svg', 'level3-friendlist.svg', 'level3-story-post.svg',
+  'learning-api.js', 'game-progress.js', 'game-progress-data.js',
 ]);
 for (const file of publicPages) {
   const { scripts = [], styles = [] } = appPages.get(file);
@@ -116,6 +115,8 @@ export function createApp({
       authChanged: file === 'login.html' && req.query['logged-out'] === '1',
     }));
   });
+
+  app.get('/workspace.html', (_, res) => res.redirect(308, '/practice.html'));
 
   app.get(['/', ...[...appPages.keys()].map(file => '/' + file)], async (req, res) => {
     const file = req.path === '/' ? 'index.html' : req.path.slice(1);

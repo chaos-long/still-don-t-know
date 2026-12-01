@@ -3,7 +3,7 @@
   "framework": "express",
   "functions": {
     "app.js": {
-      "includeFiles": "src/{assets,scenarios}/**"
+      "includeFiles": "src/assets/**"
     }
   }
 }

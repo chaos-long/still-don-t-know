@@ -1,4 +1,6 @@
-const title = 'Cuộc gọi lúc 9 giờ 17';
+import { call917Game } from '../assets/game-progress-data.js';
+
+const { title } = call917Game;
 const description = 'Nhập vai người nhận cuộc gọi giả danh ngân hàng và tìm hiểu cách áp lực được tạo ra từng bước.';
 
 const button = (label, target) => `<button type="button" data-go="${target}">${label}</button>`;
@@ -129,7 +131,7 @@ export default {
       <p>Bị lừa không có nghĩa là bạn kém thông minh. Kẻ lừa đảo tìm cách khiến bạn sợ hãi và không có thời gian suy nghĩ.</p>
       <div class="call-final">
         <a class="button button-primary" href="kiem-tra-kien-thuc.html">Kiểm tra kiến thức của bạn</a>
-        ${actions(button('Chơi lại', 'intro'), '<a href="index.html">Kết thúc</a>')}
+        ${actions(button('Chơi lại', 'intro'), '<a href="/practice.html">Kết thúc</a>')}
       </div>
     `)}
   `,

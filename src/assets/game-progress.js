@@ -38,7 +38,7 @@
     node.hidden = !message;
   }
 
-  async function createCheckpoint(gameId, { forGame, records }) {
+  async function createCheckpoint(gameId, { forGame }) {
     const { gameById, normalizeProgress, progressStatus } = await catalog;
     const game = gameById.get(gameId);
     const normalize = state => normalizeProgress(gameId, state);
@@ -128,14 +128,8 @@
     }
     async function refresh(initial = false) {
       if (!account || busy) return;
-      if (initial && records === null) {
-        migrateLegacy();
-        problem = 'offline';
-        notify();
-        return;
-      }
       try {
-        setRecord(initial && records ? records.get(gameId) || null : (await request(endpoint)).record);
+        setRecord((await request(endpoint)).record);
         if (initial) migrateLegacy();
         reconcile();
       } catch {
@@ -228,26 +222,17 @@
     if (!gamesOpen.has(gameId)) gamesOpen.set(gameId, createCheckpoint(gameId, settings));
     return gamesOpen.get(gameId);
   }
-  async function overview() {
-    const { games } = await catalog;
-    let records;
-    if (account) {
-      try { records = new Map((await request('/api/progress')).records.map(record => [record.gameId, record])); }
-      catch { records = null; }
-    }
-    return Promise.all(games.map(game => open(game.id, { forGame: false, records })));
-  }
-  window.labProgress = Object.freeze({ open, overview, catalog });
+  window.labProgress = Object.freeze({ open });
 
   const transferLink = document.getElementById('home-guest-transfer');
-  if (account && transferLink) void catalog.then(({ games, normalizeProgress }) => {
-    transferLink.hidden = !games.some(game => {
-      const guest = normalizeProgress(game.id, read(guestKey(game), game.id === 'exercise'));
-      return guest && !sameState(guest, read(storageKey('progress:' + game.id + ':transferred')));
-    });
-    if (games.some(game => keys(storageKey('progress:' + game.id + ':outbox:')).length ||
-        (!read(storageKey('progress:' + game.id + ':legacy-handled')) && read(storageKey(game.key), game.id === 'exercise')))) {
-      void overview();
+  if (account && transferLink) void catalog.then(({ call917Game, normalizeProgress }) => {
+    const { id, key } = call917Game;
+    const storage = storageKey('progress:' + id);
+    const guest = normalizeProgress(id, read(guestKey(call917Game)));
+    transferLink.hidden = !guest || sameState(guest, read(storage + ':transferred'));
+    if (keys(storage + ':outbox:').length ||
+        (!read(storage + ':legacy-handled') && read(storageKey(key)))) {
+      void open(id, { forGame: false });
     }
   });
 })();

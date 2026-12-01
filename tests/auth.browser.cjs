@@ -35,7 +35,7 @@ const onPage = route => until(async () => await currentPath() === route, route);
 const documentFits = () => js('return document.documentElement.scrollWidth <= document.documentElement.clientWidth');
 const cdp = (cmd, params = {}) => command('POST', '/goog/cdp/execute', { cmd, params });
 const visible = selector => js('return Boolean(document.querySelector(arguments[0])?.getClientRects().length)', selector);
-const scene = name => until(() => visible('#dc-stage[data-scene="' + name + '"] h1'), name);
+const scene = name => until(() => visible('#bs-stage[data-chapter="' + name + '"] h1'), name);
 const settled = selector => until(() => js('const e = document.querySelector(arguments[0]); return e && !e.closest("[inert]") && !e.disabled && e.getClientRects().length', selector), selector);
 
 async function element(selector) {
@@ -116,19 +116,55 @@ function drafts() {
     catch { return false; }
   }, 'ChromeDriver');
   const deviceA = await startBrowser();
+  const mobile = { width: 320, height: 760, deviceScaleFactor: 1, mobile: true };
   await navigate('/');
   assert.equal(await js('return document.querySelector(".header-actions a").textContent'), 'Đăng nhập / Đăng ký');
+  const tabs = () => js('return Array.from(document.querySelectorAll("#site-nav a"), link => link.textContent)');
+  assert.deepEqual(await tabs(), ['Trang chủ', 'Thực hành', 'Kiến thức']);
+  assert.equal(await js('return document.querySelector(".lab-links a[href=\'/practice.html\'] span").textContent'),
+    'Khám phá các tình huống thực tế');
+  await click('.lab-links a[href="/practice.html"]');
+  await onPage('/practice.html');
+  assert.equal(await js('return document.querySelector("#site-nav [aria-current=page]").textContent'), 'Thực hành');
+  assert.deepEqual(await js('return Array.from(document.querySelectorAll(".practice-card"), card => card.dataset.gameId)'), ['call-917']);
+  assert.equal(await js('return document.querySelector("#practice-progress").textContent'), 'Chưa bắt đầu');
+  await screenshot('practice-desktop.png');
+
+  await cdp('Emulation.setDeviceMetricsOverride', { ...mobile, width: 640 });
+  assert.equal(await documentFits(), true, 'thanh điều hướng ở 640 px');
+  assert.equal(await visible('.menu-toggle'), true);
+  await cdp('Emulation.setDeviceMetricsOverride', mobile);
+  assert.equal(await documentFits(), true);
+  assert.equal(await js(`
+    const menu = document.querySelector('.menu-toggle').getBoundingClientRect();
+    const signIn = document.querySelector('.header-actions').getBoundingClientRect();
+    return Array.from(document.querySelector('.site-header .brand').children).every(child =>
+      !child.getClientRects().length || child.getBoundingClientRect().right <= menu.left) && menu.right <= signIn.left;
+  `), true, 'tên và logo không đè lên các nút ở 320 px');
+  await screenshot('practice-mobile.png');
+  await click('.menu-toggle');
+  assert.deepEqual(await tabs(), ['Trang chủ', 'Thực hành', 'Kiến thức']);
+  assert.equal(await visible('#site-nav a[href="/practice.html"]'), true);
+  assert.equal(await documentFits(), true);
+  await click('#site-nav a[href="/practice.html"]');
+  await onPage('/practice.html');
+  await cdp('Emulation.clearDeviceMetricsOverride');
+
+  await click('#practice-play');
+  await scene('intro');
+  await click('#bs-stage [data-go="brief"]');
+  await scene('call');
+  await navigate('/');
+  await click('.lab-start');
+  await onPage('/call-917.html');
+  await scene('call');
+  await navigate('/practice.html');
+  await until(() => js('return document.querySelector("#practice-progress").textContent === "Đang chơi"'), 'tiến độ khách');
+  assert.equal(await js('return document.querySelector("#practice-play").textContent'), 'Tiếp tục');
+  assert.equal(await lab.db.collection('game_progress').countDocuments(), 0);
   await navigate('/knowledge.html');
   assert.equal(await currentPath(), '/knowledge.html');
-  await navigate('/workspace.html');
-  await until(() => js('return document.querySelector("#workspace-games").children.length === 8'), 'danh sách tám trò chơi');
-  await navigate('/delivery-call.html');
-  await scene('call');
-  await click('#dc-stage .dc-actions button:first-child');
-  await scene('pressure');
-  await navigate('/delivery-call.html');
-  await scene('pressure');
-  assert.equal(await lab.db.collection('game_progress').countDocuments(), 0);
+  assert.equal(await js('return Array.from(document.querySelectorAll("main a[href=\'/practice.html\']")).some(link => link.textContent.includes("Thực hành ngay"))'), true);
   await navigate('/kiem-tra-kien-thuc.html');
   await onPage('/login.html');
   assert.match(await js('return document.querySelector(".auth-help").textContent'), /quản trị viên/);
@@ -137,7 +173,6 @@ function drafts() {
   await screenshot('login-desktop.png');
   await click('a[href="/register.html"]');
   await onPage('/register.html');
-  const mobile = { width: 320, height: 760, deviceScaleFactor: 1, mobile: true };
   await command('POST', '/goog/cdp/execute', { cmd: 'Emulation.setDeviceMetricsOverride', params: mobile });
   assert.equal(await documentFits(), true);
   await screenshot('register-mobile.png');
@@ -153,23 +188,19 @@ function drafts() {
   await cdp('Emulation.clearDeviceMetricsOverride');
 
   assert.equal(await visible('#home-guest-transfer'), true);
-  await js(`localStorage.setItem(window.labAccount.storageKey("exercise:level2"), JSON.stringify({status:"active",screen:"group"}))`);
-  await navigate('/workspace.html');
-  const resumeLevel2 = '#workspace-games a[aria-label="Tiếp tục Tao đây, Minh đây"]';
-  await settled(resumeLevel2);
-  assert.equal((await lab.db.collection('game_progress').findOne({ gameId: 'level2' })).state.screen, 'group');
-  await click('#guest-games button');
+  assert.equal(await js('return document.querySelector("#home-guest-transfer a").getAttribute("href")'), '/practice.html#progress-transfer');
+  await js('localStorage.setItem(window.labAccount.storageKey("game:call-917"), JSON.stringify({ scene: "form" }))');
+  await navigate('/workspace.html#progress-transfer');
+  await onPage('/practice.html');
+  assert.equal(await js('return location.hash'), '#progress-transfer');
+  await settled('#practice-transfer');
+  const savedCall = () => lab.db.collection('game_progress').findOne({ gameId: 'call-917' });
+  assert.equal((await savedCall()).state.scene, 'form');
+  await click('#practice-transfer');
   await click('.learning-dialog button[value="guest"]');
-  await until(async () => !await visible('#guest-games button'), 'đã chuyển tiến độ khách');
-  const delivery = () => lab.db.collection('game_progress').findOne({ gameId: 'delivery-call' });
-  assert.equal((await delivery()).state.scene, 'pressure');
-  assert.equal(await js('return JSON.parse(localStorage.getItem("lab-an-toan-so:guest:game:delivery-call")).scene'), 'pressure');
-
-  await navigate('/exercise.html');
-  await settled('#start-exercise');
-  await click('#start-exercise');
-  assert.equal(await js('return getComputedStyle(document.querySelector(".site-header")).display'), 'none');
-  await until(async () => (await lab.db.collection('game_progress').findOne({ gameId: 'exercise' }))?.state === 'active', 'đã lưu tiến độ Công An Giả');
+  await until(async () => !await visible('#practice-transfer'), 'đã chuyển tiến độ khách');
+  assert.equal((await savedCall()).state.scene, 'call');
+  assert.equal(await js('return JSON.parse(localStorage.getItem("lab-an-toan-so:guest:game:call-917")).scene'), 'call');
 
   await navigate('/creator.html');
   await settled('#author-name');
@@ -211,21 +242,31 @@ function drafts() {
   await click('#quiz-next');
   assert.match(await js('return document.querySelector("#quiz-position").textContent'), /Câu 2/);
 
-  await navigate('/delivery-call.html');
-  await scene('pressure');
+  await navigate('/call-917.html');
+  await scene('call');
   await network(true);
-  await click('#dc-stage .dc-actions button:last-child');
-  await scene('request');
+  await click('#bs-stage [data-go="bank"]');
+  await scene('bank');
   await until(() => visible('#game-save-notice'), 'bản tiến độ chờ đồng bộ');
-  assert.equal((await delivery()).state.scene, 'pressure');
+  assert.equal((await savedCall()).state.scene, 'call');
 
   const deviceB = await startBrowser();
   await navigate('/login.html');
   await login('hocvien_a');
-  await navigate('/delivery-call.html');
-  await scene('pressure');
-  await click('#dc-stage .dc-actions button:first-child');
-  await until(async () => (await delivery()).state.scene === 'verify', 'tiến độ thiết bị thứ hai');
+  await navigate('/call-917.html');
+  await scene('call');
+  const completed = await command('POST', '/execute/async', {
+    script: `
+      const [revision, done] = arguments;
+      window.labLearning.request('/api/progress/call-917', {
+        method: 'PUT', body: { revision, state: { scene: 'advice', shared: true } },
+      }).then(result => done(result.record.state.scene), error => done(error.message));
+    `, args: [(await savedCall()).revision],
+  });
+  assert.equal(completed, 'advice');
+  await navigate('/practice.html');
+  await until(() => js('return document.querySelector("#practice-progress").textContent === "Đã hoàn thành"'), 'tiến độ thiết bị thứ hai');
+  assert.equal(await js('return document.querySelector("#practice-play").textContent'), 'Mở lại');
   await navigate('/kiem-tra-kien-thuc.html');
   await settled('#quiz-active button');
   await click('#quiz-active button');
@@ -249,10 +290,15 @@ function drafts() {
   session = deviceA;
   await network(false);
   await until(() => js('return document.querySelector("#game-save-notice")?.innerText.includes("Chọn bản lưu")'), 'xung đột bản lưu trên hai thiết bị');
-  await click('#game-save-notice button');
+  await navigate('/practice.html');
+  await settled('#practice-sync');
+  assert.equal(await js('return document.querySelector("#practice-sync").textContent'), 'Chọn bản lưu');
+  await click('#practice-sync');
   await click('.learning-dialog button[value="local"]');
-  await until(async () => (await delivery()).state.scene === 'request', 'giữ bản đang chơi');
-  await scene('request');
+  await until(async () => (await savedCall()).state.scene === 'bank', 'giữ bản đang chơi');
+  await until(async () => !await visible('#practice-sync'), 'đã xử lý xung đột');
+  await click('#practice-play');
+  await scene('bank');
   await navigate('/kiem-tra-kien-thuc.html');
   await settled('#quiz-completed button');
   await click('#quiz-completed button');
@@ -293,10 +339,9 @@ function drafts() {
   await click('a[href="/register.html"]');
   await register('HocVien_B');
   await login('hocvien_b');
-  await navigate('/workspace.html');
-  await onPage('/workspace.html');
-  await settled('#workspace-games a');
-  assert.equal(await visible('#workspace-games a[aria-label="Chơi Công An Giả"]'), true);
+  await navigate('/practice.html');
+  await settled('#practice-transfer');
+  assert.equal(await js('return document.querySelector("#practice-progress").textContent'), 'Chưa bắt đầu');
   await navigate('/creator.html');
   await settled('#author-library');
   assert.equal(await js('return document.querySelector("#author-library").options.length'), 1);
@@ -309,9 +354,9 @@ function drafts() {
   await onPage('/login.html');
 
   await login('HOCVIEN_A');
-  await navigate('/workspace.html');
-  await settled('#workspace-games a[aria-label="Tiếp tục Công An Giả"]');
-  assert.equal(await visible('#workspace-games a[aria-label="Tiếp tục Cuộc gọi lúc 18:42"]'), true);
+  await navigate('/practice.html');
+  await until(() => js('return document.querySelector("#practice-progress").textContent === "Đang chơi"'), 'tiến độ tài khoản A');
+  assert.equal(await visible('#practice-transfer'), false);
   await navigate('/creator.html');
   await settled('#author-library');
   assert.deepEqual(await js('return Array.from(document.querySelector("#author-library").options).map(option => option.textContent)'),

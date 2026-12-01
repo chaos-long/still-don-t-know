@@ -1,0 +1,64 @@
+.practice-page {
+  max-width: 920px;
+  min-height: calc(100vh - 218px);
+  padding-block: clamp(40px, 7vw, 96px);
+}
+
+.practice-intro { margin-bottom: clamp(26px, 4vw, 44px); }
+.practice-intro p { color: #ffffffb8; margin: 10px 0 0; }
+
+.practice-card, .practice-transfer {
+  background: var(--calif-secondary);
+  border: 1px solid #ffffff29;
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.practice-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px 32px;
+  align-items: center;
+  box-shadow: 0 10px 25px #00000026;
+}
+
+.practice-card h2, .practice-transfer h2 { margin: 0; line-height: 1.25; letter-spacing: -.025em; }
+.practice-card h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); }
+.practice-transfer h2 { font-size: 1.15rem; }
+.practice-card-copy p, .practice-transfer p { color: #ffffffb8; margin: 8px 0 0; }
+.practice-card-copy p { max-width: 52ch; }
+
+.practice-card-actions { display: grid; justify-items: start; gap: 12px; }
+.practice-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: .875rem; }
+.practice-status span { color: #ffffffb8; }
+.practice-status output { color: #fcd48b; font-weight: 700; }
+.practice-page .button { min-height: 44px; padding: 9px 20px; }
+
+.practice-message:not([hidden]), .practice-transfer:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.practice-message { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid #ffffff29; }
+.practice-message p { color: #ffffffd9; margin: 0; }
+.practice-transfer { margin-top: 16px; }
+.practice-secondary {
+  background: transparent;
+  color: var(--calif-white);
+  border: 1px solid #ad8162;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.practice-secondary:hover { border-color: var(--calif-accent); background: #d977061a; }
+.practice-secondary:disabled { opacity: .6; cursor: wait; }
+
+@media (max-width: 600px) {
+  .practice-card { grid-template-columns: minmax(0, 1fr); }
+  .practice-card-actions { justify-items: stretch; }
+}

@@ -318,12 +318,3 @@ window.mountStoryPlayer = (root, story, options = {}) => {
     root.replaceChildren();
   };
 };
-
-(async () => {
-  const root = document.querySelector('#story-app');
-  if (root && window.storyScenario) {
-    const checkpoint = await window.labProgress.open('story');
-    const { choiceSignature } = await window.labProgress.catalog;
-    window.mountStoryPlayer(root, window.storyScenario, { checkpoint, choiceSignature });
-  }
-})();

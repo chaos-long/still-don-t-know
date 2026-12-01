@@ -1,5 +1,8 @@
+export const call917Game = { id: 'call-917', title: 'Cuộc gọi lúc 9 giờ 17', key: 'game:call-917' };
+
+// The progress API also accepts checkpoints from retired exercises.
 export const games = [
-  { id: 'call-917', title: 'Cuộc gọi lúc 9 giờ 17', key: 'game:call-917' },
+  call917Game,
   { id: 'delivery-call', title: 'Cuộc gọi lúc 18:42', key: 'game:delivery-call' },
   { id: 'backstage', title: 'Thẻ hậu trường', key: 'game:backstage' },
   { id: 'exercise', title: 'Công An Giả', key: 'exercise:cong-an-gia' },

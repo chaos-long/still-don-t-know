@@ -6,7 +6,7 @@
 
 # Quy chuẩn thiết kế giao diện Chat mô phỏng (Simulated Chat Box UI)
 
-Với mỗi challenge/bài thực hành mới hoặc khi chỉnh sửa các bài cũ nếu có sử dụng box chat giả lập, bắt buộc phải sử dụng giao diện (UI) đồng nhất với bài **“Trước giờ tổng duyệt”** (`story.html` / `story-player.css` / `story-player.js`):
+Với mỗi challenge/bài thực hành mới hoặc khi chỉnh sửa các bài cũ nếu có sử dụng box chat giả lập, bắt buộc phải sử dụng giao diện (UI) đồng nhất với trình chơi trong `story-player.css` và `story-player.js`, có thể xem qua chế độ chơi thử ở `tao-man-choi.html`.
 
 1. **Bố cục tổng thể (Layout & Viewport):**
    - Trải nghiệm toàn màn hình `100vh / 100dvh`, ẩn thanh header và footer chính của website khi đang ở màn hình làm bài (`body:has(...) :is(.site-header, .site-footer) { display: none; }`).

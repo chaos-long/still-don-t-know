@@ -1,6 +1,6 @@
 # Lab An Toàn Số
 
-Website tiếng Việt giúp học sinh THPT làm quen với an toàn số. Nút Bắt đầu trên trang chủ mở mô phỏng “Cuộc gọi lúc 9 giờ 17”. Có thể tiếp tục bài đang làm qua Workspace.
+Website tiếng Việt giúp học sinh THPT làm quen với an toàn số. Nút Bắt đầu trên trang chủ và thẻ trong tab Thực hành cùng mở mô phỏng “Cuộc gọi lúc 9 giờ 17” tại mốc đã lưu.
 
 ## Chạy trên máy
 
@@ -54,11 +54,11 @@ Giáo viên có thể lưu bộ câu hỏi vào tài khoản hoặc xuất tệp
 
 ## Tiến độ trò chơi
 
-Workspace hiển thị mốc lưu của tám trò chơi chính thức. Khách lưu tiến độ trên trình duyệt đang dùng. Khi đã đăng nhập, người chơi có thể chọn **Chuyển tiến độ** cho từng trò chơi của khách. Bản của khách vẫn có thể tiếp tục sử dụng khi đăng xuất.
+Tab **Thực hành** hiển thị trạng thái của “Cuộc gọi lúc 9 giờ 17”. Khách lưu tiến độ trên trình duyệt đang dùng. Khi đã đăng nhập, người chơi có thể chọn **Chuyển tiến độ** để đồng bộ bản lưu của khách với tài khoản. Đường dẫn Workspace cũ chuyển đến tab Thực hành.
 
 Tài khoản đồng bộ mốc cảnh, lựa chọn và kết quả của trò chơi. Nội dung chat do người chơi gõ và ảnh đính kèm chỉ dùng trong phiên mô phỏng. Cảnh có bộ hẹn giờ chạy lại từ đầu cảnh khi mở mốc lưu. Khi mất mạng, trình duyệt giữ thay đổi chờ đồng bộ. Nếu hai thiết bị có tiến độ khác nhau, người chơi chọn phiên bản để tiếp tục.
 
-Workspace, trang trò chơi và thư viện bộ câu hỏi nhập các bản lưu cũ đã gắn với tài khoản trên trình duyệt. Các bản lưu cũ chưa gắn tài khoản vẫn nằm ở vị trí lưu ban đầu.
+Trang Thực hành và trang trò chơi nhập mốc lưu `call-917` cũ đã gắn với tài khoản trên trình duyệt. Thư viện bộ câu hỏi tự nhập các bộ câu hỏi đã lưu theo tài khoản. MongoDB và API tiến độ vẫn giữ các bản lưu của những tình huống đã gỡ khỏi website.
 
 ## Kiểm thử
 

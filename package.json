@@ -9,9 +9,8 @@
     "start": "node scripts/serve.js",
     "admin:reset-password": "node scripts/reset-password.js",
     "test": "node --test tests/auth.test.cjs tests/learning.test.cjs",
-    "test:browser": "node tests/auth.browser.cjs && node tests/level2.browser.cjs && node tests/level3.browser.cjs && node tests/creator.browser.cjs",
-    "test:creator": "node tests/creator.browser.cjs",
-    "test:level3": "node tests/level3.browser.cjs"
+    "test:browser": "node tests/auth.browser.cjs && node tests/creator.browser.cjs",
+    "test:creator": "node tests/creator.browser.cjs"
   },
   "engines": {
     "node": "22.x || 24.x"

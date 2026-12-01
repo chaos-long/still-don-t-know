@@ -647,9 +647,9 @@ export default {
       <section class="kb-practice-cta" aria-label="Chuyển sang thực hành">
         <div>
           <h2>Áp dụng ngay vào tình huống mô phỏng</h2>
-          <p>Thử phản xạ của bạn với bài thực hành “Tiền mất tật mang” sau khi nắm vững các nguyên tắc trên.</p>
+          <p>Thử phản xạ của bạn với bài thực hành “Cuộc gọi lúc 9 giờ 17” sau khi nắm vững các nguyên tắc trên.</p>
         </div>
-        <a class="button button-primary" href="losemoneylosein4.html">Thực hành ngay →</a>
+        <a class="button button-primary" href="/practice.html">Thực hành ngay →</a>
       </section>
     </div>
   `,

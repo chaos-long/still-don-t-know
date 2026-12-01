@@ -385,13 +385,6 @@ async function playBranch(option, heading, peer, sent, switching = '[data-sp="op
   await click(play + ' .sp-exit');
   console.log('PASS Tiếp tục theo dàn cảnh mới và cảnh báo về cảnh chưa có đường đi');
 
-  await navigate('story.html');
-  await until(() => show('#story-app [data-sp="continue"]'), 'màn Trước giờ tổng duyệt cũ');
-  await click('#story-app [data-sp="continue"]');
-  await until(() => show('#story-app .sp-next-chat [data-sp="open"]'), 'chuyển chat màn cũ');
-  await click('#story-app .sp-next-chat [data-sp="open"]');
-  assert.match(await text('#story-app .sp-header-copy'), /Văn nghệ 11A2/);
-  console.log('PASS Mở màn cũ và tiếp tục sang cuộc chat kế tiếp');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
