@@ -139,7 +139,7 @@ function drafts() {
   await click('.lab-links a[href="/practice.html"]');
   await onPage('/practice.html');
   assert.equal(await js('return document.querySelector("#site-nav [aria-current=page]").textContent'), 'Thực hành');
-  assert.deepEqual(await js('return Array.from(document.querySelectorAll(".practice-card"), card => card.dataset.gameId)'), ['cuoc-goi-im-lang', 'call-917']);
+  assert.deepEqual(await js('return Array.from(document.querySelectorAll(".practice-card"), card => card.dataset.gameId)'), ['mot-cuoc-goi-mot-bi-kich', 'cuoc-goi-im-lang', 'call-917']);
   assert.equal(await js('return document.querySelector("#practice-progress").textContent'), 'Chưa bắt đầu');
   await screenshot('practice-desktop.png');
 
@@ -211,6 +211,19 @@ function drafts() {
   const amount = () => js('return Number(document.querySelector(".silence-balance").dataset.amount)');
   const voicePlaying = () => js('return window.testNarration && !window.testNarration.paused && window.testNarration.currentTime > 0');
   await click('.lab-start');
+  await onPage('/mot-cuoc-goi-mot-bi-kich.html');
+  await settled('#tragedy-stage[data-scene="intro"] button');
+  assert.equal(await documentFits(), true, 'mô phỏng mới ở 320 px');
+  await click('#tragedy-stage[data-scene="intro"] button');
+  await settled('#tragedy-stage[data-scene="ring"] button');
+  await click('#tragedy-stage[data-scene="ring"] [data-tragedy-action="next"]');
+  const tragedyReply = '#tragedy-stage[data-scene="call"] [data-tragedy-action="say-reply"]';
+  await settled(tragedyReply);
+  const openingLine = await js('return document.querySelector(arguments[0]).textContent', tragedyReply);
+  assert.equal(await js('return document.querySelector("#tragedy-stage [data-beats]").textContent'), '');
+  await click(tragedyReply);
+  assert.equal(await js('return document.querySelector("#tragedy-stage [data-beats] p").textContent'), openingLine);
+  await navigate('/cuoc-goi-im-lang.html');
   await onPage('/cuoc-goi-im-lang.html');
   await silentScene('intro');
   await until(() => js('return document.querySelector(".silence-art").naturalWidth > 0'), 'ảnh mở đầu');

@@ -14,7 +14,7 @@ export function transferBalance(amount) {
   </div>`;
 }
 
-export function bindSilentTransfer(stage, { amount, holdMs }, complete) {
+export function bindSilentTransfer(stage, { amount, holdMs, steadyReadout = false }, complete) {
   const events = new AbortController();
   const { signal } = events;
   const button = stage.querySelector('[data-hold-transfer]');
@@ -32,19 +32,25 @@ export function bindSilentTransfer(stage, { amount, holdMs }, complete) {
 
   function paint(fraction) {
     const remaining = Math.ceil(amount * (1 - fraction));
-    if (reducedMotion.matches && fraction < 1) return remaining;
-    if (balance.dataset.amount !== String(remaining)) {
-      const value = formatter.format(remaining).padStart(columns.length);
+    if (reducedMotion.matches && fraction < 1 && !steadyReadout) return remaining;
+    if (reducedMotion.matches && steadyReadout && fraction < 1) {
+      const step = Math.floor(fraction * 20) / 20;
+      if (bar.value === step) return Math.ceil(amount * (1 - step));
+      fraction = step;
+    }
+    const displayed = Math.ceil(amount * (1 - fraction));
+    if (balance.dataset.amount !== String(displayed)) {
+      const value = formatter.format(displayed).padStart(columns.length);
       for (const [index, column] of columns.entries()) {
         const digit = value[index];
         // Separators are anchored at the units end, even as leading columns disappear.
         column.style.visibility = digit === ' ' ? 'hidden' : '';
         if (digit !== ' ' && digit !== '.') column.style.setProperty('--digit', digit);
       }
-      balance.dataset.amount = remaining;
+      balance.dataset.amount = displayed;
     }
     bar.value = fraction;
-    return remaining;
+    return displayed;
   }
 
   function finish() {
@@ -81,7 +87,7 @@ export function bindSilentTransfer(stage, { amount, holdMs }, complete) {
     button.setAttribute('aria-pressed', 'false');
     alternative.textContent = 'Chạm để tiếp tục';
     const remaining = paint(elapsed / holdMs);
-    if (!reducedMotion.matches) readout.textContent = money(remaining);
+    if (!reducedMotion.matches || steadyReadout) readout.textContent = money(remaining);
   }
 
   button.addEventListener('pointerdown', event => {

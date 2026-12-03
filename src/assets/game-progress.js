@@ -225,9 +225,9 @@
   window.labProgress = Object.freeze({ open });
 
   const transferLink = document.getElementById('home-guest-transfer');
-  if (account && transferLink) void catalog.then(({ call917Game, silentCallGame, normalizeProgress }) => {
+  if (account && transferLink) void catalog.then(({ call917Game, silentCallGame, tragedyGame, normalizeProgress }) => {
     let transferable = false;
-    for (const game of [silentCallGame, call917Game]) {
+    for (const game of [tragedyGame, silentCallGame, call917Game]) {
       const { id, key } = game;
       const storage = storageKey('progress:' + id);
       const guest = normalizeProgress(id, read(guestKey(game)));

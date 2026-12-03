@@ -1,6 +1,6 @@
 export default {
   title: 'Trang chủ',
-  description: 'Trải nghiệm một tình huống giả danh công an từ góc nhìn học sinh và gia đình.',
+  description: 'Theo chân D., một học sinh nhận được cuộc gọi giả danh công an.',
   styles: ['home.css'],
   content: `
     <section class="calif-hero" aria-labelledby="hero-title">
@@ -8,9 +8,9 @@ export default {
       <div class="calif-hero-fade" aria-hidden="true"></div>
       <div class="wrap calif-container">
         <p class="calif-kicker">Lab An Toàn Số</p>
-        <h1 id="hero-title">Một cuộc gọi.<br>Hai nỗi sợ.</h1>
-        <p class="calif-hero-lead">Một học sinh nhận cuộc gọi lạ. Cùng lúc đó, gia đình nhận được một yêu cầu khiến họ không kịp bình tĩnh.</p>
-        <a class="lab-start calif-cta" href="/cuoc-goi-im-lang.html">
+        <h1 id="hero-title">Một cuộc gọi.<br>Một bi kịch.</h1>
+        <p class="calif-hero-lead">D. vừa đi học về thì điện thoại rung. Người ở đầu dây bên kia biết tên và lớp của em.</p>
+        <a class="lab-start calif-cta" href="/mot-cuoc-goi-mot-bi-kich.html">
           <span class="calif-cta-circle" aria-hidden="true">→</span>
           <span class="calif-cta-label">Bắt đầu</span>
         </a>

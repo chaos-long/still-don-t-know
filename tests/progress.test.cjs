@@ -58,4 +58,11 @@ test('tình huống mới lưu riêng, kiểm soát phiên bản và chỉ lưu 
   assert.deepEqual((await response.json()).record.state, { scene: 'parent-paid' });
   response = await request('call-917');
   assert.equal((await response.json()).record.state.scene, 'form');
+  response = await request('mot-cuoc-goi-mot-bi-kich', { revision: 0, state: { scene: 'transfer', amount: 123 } });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).record.state, { scene: 'transfer' });
+  response = await request('mot-cuoc-goi-mot-bi-kich', { revision: 1, state: { scene: 'parent-paid' } });
+  assert.equal(response.status, 400);
+  response = await request('cuoc-goi-im-lang');
+  assert.equal((await response.json()).record.state.scene, 'parent-paid');
 });

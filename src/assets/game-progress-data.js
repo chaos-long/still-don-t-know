@@ -1,10 +1,14 @@
 import { silentCallCheckpoint } from './silent-call-data.js';
+import { tragedyChapters, tragedyId } from './bi-kich-data.js';
 
 export const call917Game = { id: 'call-917', title: 'Cuộc gọi lúc 9 giờ 17', key: 'game:call-917' };
 export const silentCallGame = { id: 'cuoc-goi-im-lang', title: 'Cuộc gọi trong im lặng', key: 'game:cuoc-goi-im-lang' };
+export const tragedyGame = { id: tragedyId, title: 'Một cuộc gọi, một bi kịch', key: 'game:' + tragedyId };
+const tragedyCheckpoints = new Set(tragedyChapters.map(chapter => chapter.id));
 
 // The progress API also accepts checkpoints from retired exercises.
 export const games = [
+  tragedyGame,
   silentCallGame,
   call917Game,
   { id: 'delivery-call', title: 'Cuộc gọi lúc 18:42', key: 'game:delivery-call' },
@@ -33,7 +37,7 @@ const screens = {
   'delivery-call': 'call pressure request verify receipt safe dismissed loss',
   backstage: 'call request reflect confirm result',
 };
-const endings = { 'call-917': ['advice'], 'cuoc-goi-im-lang': ['debrief'], 'delivery-call': ['safe', 'dismissed', 'loss'], backstage: ['result'] };
+const endings = { [tragedyId]: ['debrief'], 'call-917': ['advice'], 'cuoc-goi-im-lang': ['debrief'], 'delivery-call': ['safe', 'dismissed', 'loss'], backstage: ['result'] };
 
 // Older story saves stored the displayed text for a predefined choice. Its signature
 // lets the player restore that choice from the scenario without uploading the text.
@@ -71,6 +75,7 @@ function storyCheckpoint(state) {
 export function normalizeProgress(gameId, state) {
   if (gameId === 'exercise') return picks(state, ['active', 'completed']);
   if (!gameById.has(gameId) || !object(state)) return null;
+  if (gameId === tragedyId) return tragedyCheckpoints.has(state.scene) ? { scene: state.scene } : null;
   if (gameId === silentCallGame.id) {
     const scene = silentCallCheckpoint(state.scene);
     return scene ? { scene } : null;

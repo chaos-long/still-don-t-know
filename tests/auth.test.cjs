@@ -149,6 +149,10 @@ test('trang đăng nhập mở được khi chưa cấu hình DB và đăng nh�
   for (const path of ['/', '/knowledge.html', '/practice.html', '/call-917.html', '/cuoc-goi-im-lang.html']) {
     assert.equal((await lab.request(path)).status, 200, path);
   }
+  assert.equal((await lab.request('/mot-cuoc-goi-mot-bi-kich.html')).status, 200);
+  const caller = await lab.request('/assets/bi-kich-v2-caller-01.mp3', { headers: { Range: 'bytes=0-127' } });
+  assert.equal(caller.status, 206);
+  assert.match(caller.headers.get('content-type'), /^audio\/mpeg\b/);
   const audio = await lab.request('/assets/silence-student-1.mp3', { headers: { Range: 'bytes=0-127' } });
   assert.equal(audio.status, 206);
   assert.match(audio.headers.get('content-type'), /^audio\/mpeg\b/);

@@ -1,4 +1,5 @@
-import { call917Game, silentCallGame } from '../assets/game-progress-data.js';
+import { call917Game, silentCallGame, tragedyGame } from '../assets/game-progress-data.js';
+import tragedy from './mot-cuoc-goi-mot-bi-kich.js';
 import call917 from './call-917.js';
 import silentCall from './cuoc-goi-im-lang.js';
 
@@ -29,9 +30,9 @@ export default {
   content: `
     <section class="wrap practice-page" aria-labelledby="practice-heading">
       <div class="practice-intro"><h1 class="page-heading" id="practice-heading">Thực hành</h1><p>Khám phá các tình huống thực tế</p></div>
-      <div class="practice-cards">${card(silentCallGame, silentCall)}${card(call917Game, call917, true)}</div>
+      <div class="practice-cards">${card(tragedyGame, tragedy)}${card(silentCallGame, silentCall)}${card(call917Game, call917, true)}</div>
       <section class="practice-transfer" id="progress-transfer" aria-labelledby="transfer-title" hidden>
-        <h2 id="transfer-title">Tiến độ của khách</h2>${transfer(silentCallGame)}${transfer(call917Game, true)}
+        <h2 id="transfer-title">Tiến độ của khách</h2>${transfer(tragedyGame)}${transfer(silentCallGame)}${transfer(call917Game, true)}
       </section>
     </section>
   `,

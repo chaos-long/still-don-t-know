@@ -13,6 +13,7 @@ const retiredAssets = [
   'published-story.js', 'delivery-call.css', 'delivery-call.js',
   'silence-student-4.mp3', 'silence-student-5.mp3',
   'silence-parent-1.mp3', 'silence-parent-2.mp3', 'silence-parent-3.mp3',
+  ...Array.from({ length: 29 }, (_, index) => `bi-kich-caller-${String(index + 1).padStart(2, '0')}.mp3`),
 ];
 await mkdir('dist/assets', { recursive: true });
 await Promise.all([

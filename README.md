@@ -1,6 +1,8 @@
 # Lab An Toàn Số
 
-Website tiếng Việt giúp học sinh THPT làm quen với an toàn số. Nút Bắt đầu trên trang chủ mở “Cuộc gọi trong im lặng”, một câu chuyện hư cấu về lừa đảo giả danh công an và gia đình bị đe dọa. Tab Thực hành có cả tình huống mới và “Cuộc gọi lúc 9 giờ 17”, mỗi tình huống tiếp tục từ mốc đã lưu riêng.
+Website tiếng Việt giúp học sinh THPT làm quen với an toàn số. Nút **Bắt đầu** trên trang chủ mở “Một cuộc gọi, một bi kịch”, câu chuyện hư cấu về D. và một cuộc gọi giả danh công an. Tab **Thực hành** có ba tình huống, gồm “Một cuộc gọi, một bi kịch”, “Cuộc gọi trong im lặng” và “Cuộc gọi lúc 9 giờ 17”. Mỗi tình huống có mốc lưu riêng.
+
+Trong “Một cuộc gọi, một bi kịch”, người chơi mở thông báo của Mẹ, gửi hai câu trả lời có sẵn của D. rồi vuốt xem suy nghĩ của em. Người chơi bật video mô phỏng và nhấn giữ để xem số dư 4.800.000 đồng giảm về 0. Tranh vẽ của người gọi có hai khung hình để tạo chuyển động chớp mắt. Lời người gọi được tổng hợp trước bằng Piper với [giọng tiếng Việt Mạnh Dũng](https://huggingface.co/congchualong/piper-voices/tree/f792c6a4e0d8c628a109d7b0b54cc4c8ec1726d2), có phụ đề và điều khiển giọng riêng.
 
 “Cuộc gọi trong im lặng” theo góc nhìn học sinh từ lúc nhận cuộc gọi đến khi đọc tin nhắn của mẹ. Vuốt hoặc dùng phím mũi tên để đọc ba suy nghĩ của nhân vật. Giao dịch của mẹ hiện trên một khung điện thoại trong cuộc trò chuyện. Có thể xem hai giao dịch hư cấu bằng cách nhấn giữ hoặc chạm một lần. Khi số dư về 0, mốc tiếp tục được lưu. Người chơi có thể bật hoặc tắt nhạc nền và giọng người gọi riêng, dùng **Phát âm thanh** khi mở lại một mốc, và đọc phụ đề ở mọi cảnh có lời thoại.
 
@@ -58,7 +60,7 @@ Giáo viên có thể lưu bộ câu hỏi vào tài khoản hoặc xuất tệp
 
 ## Tiến độ trò chơi
 
-Tab **Thực hành** hiển thị trạng thái riêng của hai tình huống. Khách lưu tiến độ trên trình duyệt đang dùng. Khi đã đăng nhập, người chơi có thể chọn **Chuyển tiến độ** cho từng tình huống để đồng bộ bản lưu của khách với tài khoản. Đường dẫn Workspace cũ chuyển đến tab Thực hành.
+Tab **Thực hành** hiển thị trạng thái riêng của từng tình huống. Khách lưu tiến độ trên trình duyệt đang dùng. Khi đã đăng nhập, người chơi có thể chọn **Chuyển tiến độ** cho từng tình huống để đồng bộ bản lưu của khách với tài khoản. Đường dẫn Workspace cũ chuyển đến tab Thực hành.
 
 Tài khoản đồng bộ mốc cảnh, lựa chọn và kết quả của trò chơi. Nội dung chat do người chơi gõ và ảnh đính kèm chỉ dùng trong phiên mô phỏng. Cảnh có bộ hẹn giờ chạy lại từ đầu cảnh khi mở mốc lưu. Khi mất mạng, trình duyệt giữ thay đổi chờ đồng bộ. Nếu hai thiết bị có tiến độ khác nhau, người chơi chọn phiên bản để tiếp tục.
 
